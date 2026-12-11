@@ -147,7 +147,7 @@ function normalizarDetalhes(valor: unknown): Record<string, unknown> {
   return valor as Record<string, unknown>;
 }
 
-function apresentarEquipamento(row: EquipamentoRow) {
+function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
   let detalhes: Record<string, unknown> = {};
 
   if (row.detalhes && typeof row.detalhes === "object") {
@@ -161,7 +161,7 @@ function apresentarEquipamento(row: EquipamentoRow) {
     }
   }
 
-  if (row.tipo === "access-point") {
+  if (!administrador) {\n    const chavesSensíveis = /mac|ip|serie|serial|observ|bloco|rack|senha|password/i;\n    detalhes = Object.fromEntries(Object.entries(detalhes).filter(([chave]) => !chavesSensíveis.test(chave)));\n  }\n\n  if (row.tipo === "access-point" && administrador) {
     detalhes = {
       ...detalhes,
       bloco: detalhes.bloco ?? "",
@@ -177,10 +177,10 @@ function apresentarEquipamento(row: EquipamentoRow) {
     tipo: row.tipo,
     fabricante: row.fabricante ?? "",
     modelo: row.modelo ?? "",
-    numeroSerie: row.numero_serie ?? "",
+    numeroSerie: administrador ? row.numero_serie ?? "" : "",
     localizacao: row.localizacao ?? "",
     status: row.status,
-    observacoes: row.observacoes ?? "",
+    observacoes: administrador ? row.observacoes ?? "" : "",
     detalhes,
     unidadeId: row.unidade_id,
     criadoEm: row.created_at,
@@ -269,7 +269,7 @@ export async function GET(request: Request) {
     );
 
     return NextResponse.json(
-      rows.map(apresentarEquipamento),
+      rows.map((row) => apresentarEquipamento(row, administrador)),
       {
         headers: { "Cache-Control": "no-store" },
       },
