@@ -98,7 +98,7 @@ export default function EtiquetasPage() {
               <input type="checkbox" checked={selecionados.includes(item.id)} onChange={() => alternar(item.id)} className="h-4 w-4 accent-teal-700" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{nomeEquipamento(item)}</span>
-                <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">Nº {item.patrimonio || item.id}</span>
+                <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">ID {item.id}</span>
               </span>
             </label>)}
             {!filtrados.length && <p className="p-8 text-center text-sm text-gray-500">Nenhum equipamento encontrado.</p>}
