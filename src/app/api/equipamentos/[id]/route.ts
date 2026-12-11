@@ -150,7 +150,7 @@ export async function PATCH(
         [patrimonio, id],
       );
       if (duplicados.length > 0) {
-        return erroJson(Já existe um equipamento com essa identificação no sistema. Escolha outro número.", 409);
+        return erroJson("Já existe um equipamento com essa identificação no sistema. Escolha outro número.", 409);
       }
     }
     const tipo = texto(body.tipo);
