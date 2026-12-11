@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useUnidade } from "@/components/UnidadeProvider";
 
 type Etiqueta = {
@@ -126,6 +127,8 @@ async function gerarPng(item: Etiqueta) {
 
 export default function EtiquetasPage() {
   const { unidadeAtiva, unidadeCarregada } = useUnidade();
+  const searchParams = useSearchParams();
+  const equipamentoInicial = searchParams.get("equipamento");
   const [itens, setItens] = useState<Etiqueta[]>([]);
   const [selecionados, setSelecionados] = useState<string[]>([]);
   const [busca, setBusca] = useState("");
@@ -142,14 +145,17 @@ export default function EtiquetasPage() {
         const resposta = await fetch(`/api/etiquetas?unidade=${unidadeAtiva}`, { cache: "no-store" });
         const dados = await resposta.json();
         if (!resposta.ok) throw new Error(dados.erro || "Falha ao carregar equipamentos.");
-        if (ativo) setItens(dados);
+        if (ativo) {
+          setItens(dados);
+          if (equipamentoInicial) setSelecionados([equipamentoInicial]);
+        }
       } catch (e) {
         if (ativo) setErro(e instanceof Error ? e.message : "Erro ao carregar etiquetas.");
       } finally { if (ativo) setCarregando(false); }
     }
     void carregar();
     return () => { ativo = false; };
-  }, [unidadeAtiva, unidadeCarregada]);
+  }, [unidadeAtiva, unidadeCarregada, equipamentoInicial]);
 
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
