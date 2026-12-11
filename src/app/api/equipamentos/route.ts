@@ -161,7 +161,12 @@ function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
     }
   }
 
-  if (!administrador) {\n    const chavesSensíveis = /mac|ip|serie|serial|observ|bloco|rack|senha|password/i;\n    detalhes = Object.fromEntries(Object.entries(detalhes).filter(([chave]) => !chavesSensíveis.test(chave)));\n  }\n\n  if (row.tipo === "access-point" && administrador) {
+  if (!administrador) {
+    const chavesSensíveis = /mac|ip|serie|serial|observ|bloco|rack|senha|password/i;
+    detalhes = Object.fromEntries(Object.entries(detalhes).filter(([chave]) => !chavesSensíveis.test(chave)));
+  }
+
+  if (row.tipo === "access-point" && administrador) {
     detalhes = {
       ...detalhes,
       bloco: detalhes.bloco ?? "",
