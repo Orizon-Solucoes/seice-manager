@@ -1,6 +1,7 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { ehAdministrador, obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,12 +19,19 @@ function detalhesObjeto(valor: unknown): Record<string, unknown> {
 
 export async function GET(_request: Request, context: { params: Promise<{ token: string }> }) {
   try {
+    const usuario = await obterUsuarioAutenticado();
+    if (!usuario) {
+      return NextResponse.json({ erro: "Faça login para consultar este equipamento." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    }
+    if (!ehAdministrador(usuario)) {
+      return NextResponse.json({ erro: "Somente administradores podem consultar os dados dos equipamentos por QR Code." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
+
     const { token } = await context.params;
     if (!/^[0-9a-f-]{36}$/i.test(token)) {
       return NextResponse.json({ erro: "QR Code inválido." }, { status: 404, headers: { "Cache-Control": "no-store" } });
     }
 
-    // Esta rota é pública e retorna somente os campos permitidos para consulta por QR.
     const [rows] = await pool.execute<(RowDataPacket & {
       unidade_id: "CE" | "JP"; patrimonio: string | null; tipo: string;
       fabricante: string | null; modelo: string | null; numero_serie: string | null;
@@ -35,7 +43,9 @@ export async function GET(_request: Request, context: { params: Promise<{ token:
       [token],
     );
     const item = rows[0];
-    if (!item) return NextResponse.json({ erro: "Equipamento não encontrado." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    if (!item || !podeAcessarUnidade(usuario, item.unidade_id)) {
+      return NextResponse.json({ erro: "Equipamento não encontrado." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
 
     const detalhes = detalhesObjeto(item.detalhes);
     return NextResponse.json({
@@ -51,7 +61,7 @@ export async function GET(_request: Request, context: { params: Promise<{ token:
       status: item.status,
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Erro ao consultar QR Code público:", error);
+    console.error("Erro ao consultar QR Code:", error);
     return NextResponse.json({ erro: "Não foi possível consultar o equipamento." }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }
 }
