@@ -72,7 +72,7 @@ export default function EditarEquipamentoPage() {
           respostaHistorico.json().catch(() => []),
         ]);
         if (!resposta.ok) throw new Error(dados.erro || "Não foi possível carregar o equipamento.");
-        if (!respostaHistorico.ok) throw new Error(dadosHistorico.erro || "Não foi possível carregar o histórico do equipamento.");
+        if (!respostaHistorico.ok && respostaHistorico.status !== 403) throw new Error(dadosHistorico.erro || "Não foi possível carregar o histórico do equipamento.");
         const encontrado = (dados as Equipamento[]).find((item) => item.id === params.id);
         if (!encontrado) throw new Error("Equipamento não encontrado.");
         if (!ativo) return;
