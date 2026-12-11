@@ -3,7 +3,8 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import {
-  ehAdministrador,\n  obterUsuarioAutenticado,
+  ehAdministrador,
+  obterUsuarioAutenticado,
   podeAcessarUnidade,
   type UsuarioAutenticado,
 } from "@/lib/auth";
@@ -160,7 +161,26 @@ export async function PATCH(
     const localizacao = texto(body.localizacao) || null;
     const status = texto(body.status);
     let observacoes = texto(body.observacoes) || null;
-    let detalhes = detalhesValidos(body.detalhes);\n\n    if (!ehAdministrador(usuario)) {\n      const [atuais] = await pool.execute<(RowDataPacket & { numero_serie: string | null; observacoes: string | null; detalhes: unknown })[]>(\n        "SELECT numero_serie, observacoes, detalhes FROM equipamentos WHERE id = ? LIMIT 1",\n        [id],\n      );\n      const atual = atuais[0];\n      if (atual) {\n        numeroSerie = atual.numero_serie;\n        observacoes = atual.observacoes;\n        let detalhesAtuais: Record<string, unknown> = {};\n        if (atual.detalhes && typeof atual.detalhes === "object" && !Array.isArray(atual.detalhes)) detalhesAtuais = atual.detalhes as Record<string, unknown>;\n        else if (typeof atual.detalhes === "string") {\n          try { const parsed: unknown = JSON.parse(atual.detalhes); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) detalhesAtuais = parsed as Record<string, unknown>; } catch { /* mantém campos disponíveis */ }\n        }\n        const sensiveis = /mac|ip|serie|serial|observ|bloco|rack|senha|password/i;\n        detalhes = { ...detalhes, ...Object.fromEntries(Object.entries(detalhesAtuais).filter(([chave]) => sensiveis.test(chave))) };\n      }\n    }
+    let detalhes = detalhesValidos(body.detalhes);
+
+    if (!ehAdministrador(usuario)) {
+      const [atuais] = await pool.execute<(RowDataPacket & { numero_serie: string | null; observacoes: string | null; detalhes: unknown })[]>(
+        "SELECT numero_serie, observacoes, detalhes FROM equipamentos WHERE id = ? LIMIT 1",
+        [id],
+      );
+      const atual = atuais[0];
+      if (atual) {
+        numeroSerie = atual.numero_serie;
+        observacoes = atual.observacoes;
+        let detalhesAtuais: Record<string, unknown> = {};
+        if (atual.detalhes && typeof atual.detalhes === "object" && !Array.isArray(atual.detalhes)) detalhesAtuais = atual.detalhes as Record<string, unknown>;
+        else if (typeof atual.detalhes === "string") {
+          try { const parsed: unknown = JSON.parse(atual.detalhes); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) detalhesAtuais = parsed as Record<string, unknown>; } catch { /* mantém campos disponíveis */ }
+        }
+        const sensiveis = /mac|ip|serie|serial|observ|bloco|rack|senha|password/i;
+        detalhes = { ...detalhes, ...Object.fromEntries(Object.entries(detalhesAtuais).filter(([chave]) => sensiveis.test(chave))) };
+      }
+    }
 
     if (!TIPOS.includes(tipo as TipoEquipamento)) {
       return erroJson("Selecione um tipo de equipamento válido.", 400);
