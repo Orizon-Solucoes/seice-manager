@@ -34,7 +34,9 @@ export default function LoginPage() {
         setErro(dados.erro || "Não foi possível fazer login.");
         return;
       }
-      router.push("/");
+      const destinoInformado = new URLSearchParams(window.location.search).get("returnTo");
+      const destino = destinoInformado && destinoInformado.startsWith("/") && !destinoInformado.startsWith("//") ? destinoInformado : "/";
+      router.push(destino);
       router.refresh();
     } catch {
       setErro("Não foi possível conectar ao servidor. Tente novamente.");

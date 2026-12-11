@@ -45,7 +45,7 @@ export default function AuthGuard({
         if (cancelado) return;
 
         if (resposta.status === 401) {
-          router.replace("/login");
+          router.replace(`/login?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`);
           return;
         }
 

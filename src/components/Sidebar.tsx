@@ -39,6 +39,7 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
     { titulo: "Visão geral", links: [{ href: "/", label: "Dashboard", icon: "⌂", active: pathname === "/" }] },
     { titulo: "Patrimônio", links: [
       { href: "/equipamentos", label: "Todos os equipamentos", icon: "▦", active: pathname === "/equipamentos" },
+      { href: "/etiquetas", label: "Etiquetas QR Code", icon: "▧", active: pathname.startsWith("/etiquetas") },
       { href: "/chromebooks", label: "Chromebooks", icon: "▣", active: pathname.startsWith("/chromebooks") },
       { href: "/notebooks", label: "Notebooks", icon: "▱", active: pathname.startsWith("/notebooks") },
       { href: "/projetores", label: "Projetores", icon: "◉", active: pathname.startsWith("/projetores") },

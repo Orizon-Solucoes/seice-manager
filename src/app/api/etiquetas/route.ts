@@ -1,0 +1,97 @@
+import { randomUUID } from "node:crypto";
+import type { RowDataPacket } from "mysql2/promise";
+import { NextResponse } from "next/server";
+import { pool } from "@/lib/db";
+import { obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type Linha = RowDataPacket & {
+  id: string;
+  qr_token: string | null;
+  patrimonio: string | null;
+  tipo: string;
+  fabricante: string | null;
+  modelo: string | null;
+  mac_address: string | null;
+  unidade_id: "CE" | "JP";
+  localizacao: string | null;
+  detalhes: Record<string, unknown> | string | null;
+};
+
+function detalhesObjeto(valor: Linha["detalhes"]): Record<string, unknown> {
+  if (valor && typeof valor === "object") return valor;
+  if (typeof valor === "string") {
+    try {
+      const parsed: unknown = JSON.parse(valor);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        return parsed as Record<string, unknown>;
+      }
+    } catch { /* dados antigos ou inválidos */ }
+  }
+  return {};
+}
+
+export async function GET(request: Request) {
+  try {
+    const usuario = await obterUsuarioAutenticado();
+    if (!usuario) return NextResponse.json({ erro: "Não autenticado." }, { status: 401 });
+
+    const unidade = new URL(request.url).searchParams.get("unidade");
+    if (unidade && !podeAcessarUnidade(usuario, unidade)) {
+      return NextResponse.json({ erro: "Você não tem acesso a esta unidade." }, { status: 403 });
+    }
+
+    const unidades = unidade ? [unidade] : usuario.perfil === "admin" || usuario.unidade_id === "AMBOS"
+      ? ["CE", "JP"] : [usuario.unidade_id];
+
+    const placeholders = unidades.map(() => "?").join(", ");
+    const [rows] = await pool.execute<Linha[]>(
+      `SELECT id, qr_token, patrimonio, tipo, fabricante, modelo, mac_address,
+              unidade_id, localizacao, detalhes
+       FROM equipamentos
+       WHERE unidade_id IN (${placeholders})
+       ORDER BY unidade_id, tipo, patrimonio`,
+      unidades,
+    );
+
+    const resultado = [];
+    for (const row of rows) {
+      let token = row.qr_token;
+      if (!token) {
+        token = randomUUID();
+        await pool.execute(
+          "UPDATE equipamentos SET qr_token = ? WHERE id = ? AND qr_token IS NULL",
+          [token, row.id],
+        );
+        const [atuais] = await pool.execute<(RowDataPacket & { qr_token: string })[]>(
+          "SELECT qr_token FROM equipamentos WHERE id = ? LIMIT 1",
+          [row.id],
+        );
+        token = atuais[0]?.qr_token ?? token;
+      }
+      const detalhes = detalhesObjeto(row.detalhes);
+      resultado.push({
+        id: row.id,
+        token,
+        patrimonio: row.patrimonio ?? "",
+        tipo: row.tipo,
+        fabricante: row.fabricante ?? "",
+        modelo: row.modelo ?? "",
+        mac: row.mac_address ?? (typeof detalhes.mac === "string" ? detalhes.mac : ""),
+        unidade: row.unidade_id,
+        setor: typeof detalhes.setor === "string" ? detalhes.setor : row.localizacao ?? "",
+        bloco: typeof detalhes.bloco === "string" ? detalhes.bloco : "",
+      });
+    }
+
+    return NextResponse.json(resultado, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("Erro ao carregar etiquetas:", error);
+    return NextResponse.json(
+      { erro: "Não foi possível carregar as etiquetas. Confira se a migração QR foi aplicada." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}
