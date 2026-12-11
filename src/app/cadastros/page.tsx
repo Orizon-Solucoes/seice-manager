@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 const opcoes = [
-  { titulo: "Cadastrar equipamento", descricao: "Adicione um Chromebook, notebook, projetor, catraca ou impressora.", href: "/cadastros/equipamentos/novo", simbolo: "＋" },
+  { titulo: "Cadastrar equipamento", descricao: "Adicione Chromebook, notebook, projetor, catraca, impressora ou Access Point.", href: "/cadastros/equipamentos/novo", simbolo: "＋" },
   { titulo: "Cadastrar manutenção", descricao: "Registre um serviço realizado pela equipe interna da escola.", href: "/cadastros/historico/novo?tipo=manutencao", simbolo: "⚙" },
   { titulo: "Cadastrar envio ao reparo", descricao: "Registre o envio para uma assistência técnica externa.", href: "/cadastros/historico/novo?tipo=envio-para-reparo", simbolo: "↗" },
   { titulo: "Cadastrar retorno do reparo", descricao: "Informe o resultado, o custo final e o status após o retorno.", href: "/cadastros/historico/novo?tipo=retorno-de-reparo", simbolo: "↩" },
@@ -15,7 +15,7 @@ export default function CadastrosPage() {
       <div className="mx-auto max-w-6xl">
         <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">Atalhos</p>
         <h1 className="mt-2 text-3xl font-bold text-gray-950 dark:text-white">Cadastros</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">Escolha o que deseja registrar no Chromebook Manager.</p>
+        <p className="mt-2 text-gray-600 dark:text-gray-300">Escolha o que deseja registrar no SEICE Manager.</p>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {opcoes.map((opcao) => (
             <Link key={opcao.href} href={opcao.href} className="group rounded-2xl border border-gray-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-gray-400 hover:shadow-md dark:border-[#505057] dark:bg-[#444449] dark:hover:border-gray-400">
