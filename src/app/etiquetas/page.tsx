@@ -99,7 +99,7 @@ async function gerarPng(item: Etiqueta) {
   const totalAlturaTexto = campos.reduce((total, campo) => total + campo.linhas.length * lineHeight, 0)
     + espacoEntreCampos * (campos.length - 1);
   // Mantém os três campos agrupados, como um único bloco de texto.
-  let y = topoDados + Math.max(0, (fimDados - topoDados - totalAlturaTexto) / 2);
+  let y = topoDados;
 
   for (const [indice, campo] of campos.entries()) {
     ctx.fillStyle = campo.cor;
@@ -335,7 +335,7 @@ export default function EtiquetasPage() {
           .etiqueta-cabecalho span { color: #f2c300 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
           .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
           .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
-          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: center !important; align-items: flex-start !important; gap: 1mm !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
+          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: flex-start !important; gap: 1mm !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
           .etiqueta-dados > * { font-size: 6pt !important; line-height: 1.1 !important; font-weight: 400 !important; }
           .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
           .etiqueta-dados .etiqueta-patrimonio { color: #f2c300 !important; font-weight: 700 !important; }
