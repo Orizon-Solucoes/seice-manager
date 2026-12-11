@@ -162,6 +162,7 @@ export default function EditarEquipamentoPage() {
     <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">Inventário</p>
     <h1 className="mt-2 text-3xl font-bold text-gray-950 dark:text-white">Editar {tituloTipo}</h1>
     <p className="mt-2 mb-8 text-gray-600 dark:text-gray-300">Altere os dados do equipamento e salve as mudanças.</p>
+    {!administrador && <p className="mb-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600 dark:border-[#505057] dark:bg-[#333338] dark:text-slate-300">Dados técnicos, endereços de rede e histórico de manutenção são restritos aos administradores.</p>}
     {carregando ? <p className="rounded-2xl bg-white p-6 dark:bg-[#444449]">Carregando dados do equipamento...</p> : erro && !equipamento ? <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{erro}</div> : equipamento && <form onSubmit={salvar} className="space-y-6">
       <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7 dark:border-[#505057] dark:bg-[#444449]">
         <h2 className="text-lg font-semibold text-gray-950 dark:text-white">Identificação e localização</h2>
