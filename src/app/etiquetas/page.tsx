@@ -68,35 +68,35 @@ async function gerarPng(item: Etiqueta) {
 
   const x = 590;
   const maxWidth = 765;
-  let y = 220;
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 42px Arial";
-  const nome = nomeEquipamento(item);
-  const palavras = nome.split(" ");
-  let linha = "";
-  for (const palavra of palavras) {
-    const teste = linha ? `${linha} ${palavra}` : palavra;
-    if (ctx.measureText(teste).width > maxWidth && linha) {
-      ctx.fillText(linha, x, y);
-      y += 54;
-      linha = palavra;
-    } else linha = teste;
-  }
-  if (linha) ctx.fillText(linha, x, y);
-
-  y += 90;
-  ctx.fillStyle = "#f2c300";
-  ctx.font = "bold 36px Arial";
-  ctx.fillText(`PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, x, y);
-  y += 70;
-  ctx.fillStyle = "#ffffff";
+  let y = 205;
+  const lineHeight = 43;
   ctx.font = "30px Arial";
-  ctx.fillText(`SETOR: ${item.setor || "NÃO INFORMADO"}`, x, y);
-  if (item.mac) {
-    y += 58;
-    ctx.font = "26px Arial";
-    ctx.fillText(`MAC: ${item.mac}`, x, y);
-  }
+  ctx.textBaseline = "top";
+
+  const desenharCampo = (texto: string, cor: string) => {
+    ctx.fillStyle = cor;
+    const palavras = texto.split(" ");
+    let linha = "";
+    for (const palavra of palavras) {
+      const teste = linha ? `${linha} ${palavra}` : palavra;
+      if (ctx.measureText(teste).width > maxWidth && linha) {
+        ctx.fillText(linha, x, y);
+        y += lineHeight;
+        linha = palavra;
+      } else {
+        linha = teste;
+      }
+    }
+    if (linha) {
+      ctx.fillText(linha, x, y);
+      y += lineHeight + 12;
+    }
+  };
+
+  desenharCampo(nomeEquipamento(item), "#ffffff");
+  desenharCampo(`PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, "#f2c300");
+  desenharCampo(`SETOR: ${item.setor || "NÃO INFORMADO"}`, "#ffffff");
+  if (item.mac) desenharCampo(`MAC: ${item.mac}`, "#ffffff");
 
   ctx.fillStyle = "#55585d";
   ctx.fillRect(42, 690, 1316, 2);
@@ -325,9 +325,9 @@ export default function EtiquetasPage() {
           .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
           .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
           .etiqueta-dados { min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: .9mm !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
-          .etiqueta-nome { font-size: 6.8pt !important; line-height: 1.08 !important; }
-          .etiqueta-patrimonio { color: #f2c300 !important; font-size: 6.5pt !important; }
-          .etiqueta-dados small { font-size: 5pt !important; }
+          .etiqueta-dados > * { font-size: 6pt !important; line-height: 1.1 !important; font-weight: 400 !important; }
+          .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
+          .etiqueta-dados .etiqueta-patrimonio { color: #f2c300 !important; font-weight: 700 !important; }
           .etiqueta footer { flex: 0 0 auto !important; border-top: .25mm solid #55585d !important; padding-top: .8mm !important; color: #f2c300 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
         }
       `}</style>
