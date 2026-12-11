@@ -68,34 +68,47 @@ async function gerarPng(item: Etiqueta) {
 
   const x = 590;
   const maxWidth = 765;
-  let y = 205;
   const lineHeight = 43;
+  const topoDados = 165;
+  const fimDados = 665;
   ctx.font = "30px Arial";
   ctx.textBaseline = "top";
 
-  const desenharCampo = (texto: string, cor: string) => {
-    ctx.fillStyle = cor;
-    const palavras = texto.split(" ");
+  const campos = [
+    { texto: nomeEquipamento(item), cor: "#ffffff" },
+    { texto: `PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, cor: "#f2c300" },
+    { texto: `SETOR: ${item.setor || "NÃO INFORMADO"}`, cor: "#ffffff" },
+  ].map(campo => {
+    const linhas: string[] = [];
+    const palavras = campo.texto.split(" ");
     let linha = "";
     for (const palavra of palavras) {
       const teste = linha ? `${linha} ${palavra}` : palavra;
       if (ctx.measureText(teste).width > maxWidth && linha) {
-        ctx.fillText(linha, x, y);
-        y += lineHeight;
+        linhas.push(linha);
         linha = palavra;
       } else {
         linha = teste;
       }
     }
-    if (linha) {
-      ctx.fillText(linha, x, y);
-      y += lineHeight + 12;
-    }
-  };
+    if (linha) linhas.push(linha);
+    return { ...campo, linhas };
+  });
 
-  desenharCampo(nomeEquipamento(item), "#ffffff");
-  desenharCampo(`PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, "#f2c300");
-  desenharCampo(`SETOR: ${item.setor || "NÃO INFORMADO"}`, "#ffffff");
+  const totalAlturaTexto = campos.reduce((total, campo) => total + campo.linhas.length * lineHeight, 0);
+  const espacoEntreCampos = campos.length > 1
+    ? Math.max(12, (fimDados - topoDados - totalAlturaTexto) / (campos.length - 1))
+    : 0;
+  let y = topoDados;
+
+  for (const campo of campos) {
+    ctx.fillStyle = campo.cor;
+    for (const linha of campo.linhas) {
+      ctx.fillText(linha, x, y);
+      y += lineHeight;
+    }
+    y += espacoEntreCampos;
+  }
 
   ctx.fillStyle = "#55585d";
   ctx.fillRect(42, 690, 1316, 2);
@@ -322,7 +335,7 @@ export default function EtiquetasPage() {
           .etiqueta-cabecalho span { color: #f2c300 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
           .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
           .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
-          .etiqueta-dados { min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: .9mm !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
+          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 0 !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
           .etiqueta-dados > * { font-size: 6pt !important; line-height: 1.1 !important; font-weight: 400 !important; }
           .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
           .etiqueta-dados .etiqueta-patrimonio { color: #f2c300 !important; font-weight: 700 !important; }
