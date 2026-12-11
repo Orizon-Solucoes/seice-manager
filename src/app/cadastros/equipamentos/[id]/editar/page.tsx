@@ -175,7 +175,7 @@ export default function EditarEquipamentoPage() {
           <div><label className={rotulo} htmlFor="status">Status</label><select id="status" className={campo} value={status} onChange={(e) => setStatus(e.target.value)}>{tipo === "access-point" ? <><option value="OK">OK</option><option value="Atenção">Atenção</option><option value="Em manutenção">Em manutenção</option><option value="Inativo">Inativo</option></> : tipo === "chromebook" ? <><option value="em-uso">Em uso</option><option value="disponivel">Disponível</option><option value="reserva">Reserva</option><option value="para-descarte">Para descarte</option></> : <><option value="disponivel">Disponível</option><option value="em-uso">Em uso</option><option value="reserva">Reserva</option><option value="em-reparo">Em reparo</option><option value="inativo">Inativo</option><option value="para-descarte">Para descarte</option></>}</select></div>
         </div>
       </section>
-      <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7 dark:border-[#505057] dark:bg-[#444449]">
+      {administrador && <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7 dark:border-[#505057] dark:bg-[#444449]">
         <h2 className="text-lg font-semibold text-gray-950 dark:text-white">Dados específicos — {tituloTipo}</h2>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           {tipo === "chromebook" && <>{campoDetalhe("numeroChromebook", "Número do Chromebook", "Ex.: 17")}{campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}{campoDetalhe("saudeBateria", "Saúde da bateria (%)", "Ex.: 75")}</>}
@@ -185,11 +185,11 @@ export default function EditarEquipamentoPage() {
           {tipo === "impressora" && <>{campoDetalhe("tecnologiaImpressao", "Tecnologia de impressão", "Ex.: laser, jato de tinta")}{campoDetalhe("conexao", "Conexão / rede", "Ex.: 192.168.1.50 (CORPORATIVO), USB")}{campoDetalhe("enderecoIp", "Endereço IP", "Ex.: 192.168.1.50")}{campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}{campoDetalhe("paginasImpressas", "Páginas impressas", "Ex.: 60399")}{campoDetalhe("dataInstalacao", "Data de instalação", "AAAA-MM-DD")}</>}
           {tipo === "access-point" && <>{campoDetalhe("bloco", "Bloco / setor", "Ex.: Bloco A")}{campoDetalhe("macAddress", "MAC Address", "AA:BB:CC:DD:EE:FF")}{campoDetalhe("potenciaDbm", "Potência (dBm)", "Ex.: 22")}</>}
         </div>
-      </section>
-      <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7 dark:border-[#505057] dark:bg-[#444449]"><label className={rotulo} htmlFor="observacoes">Observações</label><textarea id="observacoes" rows={4} className={campo} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} /></section>
+      </section>}
+      {administrador && <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7 dark:border-[#505057] dark:bg-[#444449]"><label className={rotulo} htmlFor="observacoes">Observações técnicas</label><textarea id="observacoes" rows={4} className={campo} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} /></section>
       {erro && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{erro}</div>}
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end"><button type="button" onClick={voltar} className="rounded-xl border border-gray-300 px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-200 dark:border-[#5a5a61] dark:text-gray-200 dark:hover:bg-[#505057]">Cancelar</button><button type="submit" disabled={salvando} className="rounded-xl bg-gray-900 px-6 py-3 text-sm font-semibold text-white hover:bg-gray-700 disabled:opacity-60 dark:bg-white dark:text-gray-900">{salvando ? "Salvando..." : "Salvar alterações"}</button></div>
-      <section className="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-[#505057] dark:bg-[#444449]">
+      {administrador && <section className="rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-[#505057] dark:bg-[#444449]">
         <div className="border-b border-gray-200 p-5 dark:border-[#55555c]">
           <h2 className="text-lg font-semibold text-gray-950 dark:text-white">Histórico e custos de manutenção</h2>
           <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Consulta dos registros vinculados a este equipamento.</p>
@@ -221,7 +221,7 @@ export default function EditarEquipamentoPage() {
             </div>
           </article>)}
         </div>}
-      </section>
+      </section>}
     </form>}
   </div></div>;
 }
