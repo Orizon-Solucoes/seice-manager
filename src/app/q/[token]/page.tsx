@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 
 type DadosPublicos = {
   unidade: string; patrimonio: string; tipo: string; fabricante: string;
-  modelo: string; setor: string; status: string;
+  modelo: string; nome: string; numeroSerie: string; localizacao: string;
+  setor: string; status: string;
 };
 type RegistroHistorico = {
   id: string; tipo: string; categoria: string; data: string; descricao: string;
@@ -71,11 +72,14 @@ export default function ConsultaQrPage() {
         const json = await resposta.json();
         if (!resposta.ok) throw new Error(json.erro || "Equipamento não encontrado.");
         if (ativo) setDados(json as DadosPublicos);
-        if (ativo && new URLSearchParams(window.location.search).get("admin") === "1") {
+        if (ativo) {
+          // Se já houver uma sessão de administrador, libera os detalhes automaticamente.
+          // Sessão ausente ou perfil comum mantém a consulta básica sem exibir erro.
           const respostaAdmin = await buscarDadosAdministrativos(params.token);
-          const dadosAdmin = await respostaAdmin.json();
-          if (respostaAdmin.ok && ativo) setAdmin(dadosAdmin as DadosAdmin);
-          else if (respostaAdmin.status === 403 && ativo) setErroAdmin(dadosAdmin.erro || "Acesso restrito a administradores.");
+          if (respostaAdmin.ok) {
+            const dadosAdmin = await respostaAdmin.json();
+            if (ativo) setAdmin(dadosAdmin as DadosAdmin);
+          }
         }
       } catch (error) {
         if (ativo) setErro(error instanceof Error ? error.message : "Falha ao consultar QR Code.");
@@ -97,18 +101,21 @@ export default function ConsultaQrPage() {
         ) : dados && <>
           <div className="mt-6 rounded-xl border border-slate-200 p-5 dark:border-[#465361]">
             <p className="text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">Unidade {dados.unidade}</p>
-            <h2 className="mt-1 text-xl font-bold text-[#172b43] dark:text-[#eef4ed]">{[nomesTipo[dados.tipo] ?? dados.tipo, dados.fabricante, dados.modelo].filter(Boolean).join(" ")}</h2>
+            <h2 className="mt-1 text-xl font-bold text-[#172b43] dark:text-[#eef4ed]">{dados.nome || [nomesTipo[dados.tipo] ?? dados.tipo, dados.fabricante, dados.modelo].filter(Boolean).join(" ")}</h2>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div><p className="text-xs text-slate-500 dark:text-slate-400">Patrimônio</p><p className="text-sm font-semibold">{dados.patrimonio || "Não informado"}</p></div>
+              <div><p className="text-xs text-slate-500 dark:text-slate-400">Número de série</p><p className="break-all text-sm font-semibold">{dados.numeroSerie || "Não informado"}</p></div>
+              <div><p className="text-xs text-slate-500 dark:text-slate-400">Localização</p><p className="text-sm font-semibold">{dados.localizacao || "Não informada"}</p></div>
               <div><p className="text-xs text-slate-500 dark:text-slate-400">Setor</p><p className="text-sm font-semibold">{dados.setor || "Não informado"}</p></div>
               <div><p className="text-xs text-slate-500 dark:text-slate-400">Status</p><p className="text-sm font-semibold">{nomesStatus[dados.status] ?? dados.status}</p></div>
             </div>
           </div>
 
           <div className="mt-5">
-            <button type="button" onClick={abrirAreaAdministrativa} disabled={carregandoAdmin} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#173b5e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b2545] disabled:opacity-60 dark:bg-[#dce8f2] dark:text-[#10253b] dark:hover:bg-white">
-              {carregandoAdmin ? "Verificando acesso..." : admin ? "Atualizar dados administrativos" : "Acesso administrativo"}
-            </button>
+            {!admin && <button type="button" onClick={abrirAreaAdministrativa} disabled={carregandoAdmin} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#173b5e] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b2545] disabled:opacity-60 dark:bg-[#dce8f2] dark:text-[#10253b] dark:hover:bg-white">
+              {carregandoAdmin ? "Verificando acesso..." : "Entrar como administrador"}
+            </button>}
+            {admin && <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Acesso administrativo liberado</p>}
             {erroAdmin && <p role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">{erroAdmin}</p>}
           </div>
 
