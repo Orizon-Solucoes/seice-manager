@@ -88,7 +88,7 @@ export async function GET(
       arquivo.tipoMime === "application/pdf";
     const nomeSeguro = anexo.nome_arquivo.replace(/[\r\n"]/g, "_");
 
-    return new Response(arquivo.bytes, {
+    return new Response(new Uint8Array(arquivo.bytes), {
       status: 200,
       headers: {
         "Content-Type": arquivo.tipoMime,
