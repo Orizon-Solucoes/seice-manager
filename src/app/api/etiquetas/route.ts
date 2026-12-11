@@ -15,6 +15,8 @@ type Linha = RowDataPacket & {
   fabricante: string | null;
   modelo: string | null;
   mac_address: string | null;
+  numero_serie: string | null;
+  observacoes: string | null;
   unidade_id: "CE" | "JP";
   localizacao: string | null;
   detalhes: Record<string, unknown> | string | null;
@@ -49,7 +51,7 @@ export async function GET(request: Request) {
     const placeholders = unidades.map(() => "?").join(", ");
     const [rows] = await pool.execute<Linha[]>(
       `SELECT id, qr_token, patrimonio, tipo, fabricante, modelo, mac_address,
-              unidade_id, localizacao, detalhes
+              numero_serie, observacoes, unidade_id, localizacao, detalhes
        FROM equipamentos
        WHERE unidade_id IN (${placeholders})
        ORDER BY unidade_id, tipo, patrimonio`,
@@ -83,6 +85,10 @@ export async function GET(request: Request) {
         unidade: row.unidade_id,
         setor: typeof detalhes.setor === "string" ? detalhes.setor : row.localizacao ?? "",
         bloco: typeof detalhes.bloco === "string" ? detalhes.bloco : "",
+        busca: [row.id, row.patrimonio, row.tipo, row.fabricante, row.modelo, row.mac_address,
+          row.numero_serie, row.observacoes, row.localizacao, row.unidade_id,
+          ...Object.values(detalhes).map(valor => typeof valor === "string" || typeof valor === "number" ? String(valor) : "")]
+          .filter(Boolean).join(" "),
       });
     }
 
