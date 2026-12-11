@@ -57,6 +57,7 @@ export default function EditarEquipamentoPage() {
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
+  const [administrador, setAdministrador] = useState(false);
 
   useEffect(() => {
     let ativo = true;
@@ -157,7 +158,7 @@ export default function EditarEquipamentoPage() {
   const tituloTipo = TIPOS.find((item) => item.valor === tipo)?.nome || "Equipamento";
 
   return <div className="min-h-screen bg-gray-100 p-5 sm:p-8 dark:bg-[#3a3a3f]"><div className="mx-auto max-w-5xl">
-    <button type="button" onClick={voltar} className="mb-5 text-sm font-medium text-gray-600 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white">← Voltar</button>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><button type="button" onClick={voltar} className="text-sm font-medium text-gray-600 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white">← Voltar</button>{administrador && equipamento && <button type="button" onClick={() => router.push(`/etiquetas?equipamento=${encodeURIComponent(equipamento.id)}`)} className="rounded-xl bg-[#173b5e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b2545] dark:bg-[#dce8f2] dark:text-[#10253b] dark:hover:bg-white">Gerar etiqueta QR</button>}</div>
     <p className="text-sm font-semibold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">Inventário</p>
     <h1 className="mt-2 text-3xl font-bold text-gray-950 dark:text-white">Editar {tituloTipo}</h1>
     <p className="mt-2 mb-8 text-gray-600 dark:text-gray-300">Altere os dados do equipamento e salve as mudanças.</p>
@@ -169,7 +170,7 @@ export default function EditarEquipamentoPage() {
           {tipo !== "access-point" && <div><label className={rotulo} htmlFor="tipo">Tipo</label><select id="tipo" className={campo} value={tipo} onChange={(e) => alterarTipo(e.target.value as Tipo)}>{TIPOS.filter((item) => item.valor !== "access-point").map((item) => <option key={item.valor} value={item.valor}>{item.nome}</option>)}</select></div>}
           <div><label className={rotulo} htmlFor="fabricante">Fabricante</label><input id="fabricante" className={campo} value={fabricante} onChange={(e) => setFabricante(e.target.value)} /></div>
           <div><label className={rotulo} htmlFor="modelo">Modelo</label><input id="modelo" className={campo} value={modelo} onChange={(e) => setModelo(e.target.value)} /></div>
-          {tipo !== "access-point" && <div><label className={rotulo} htmlFor="numeroSerie">Número de série</label><input id="numeroSerie" className={campo} value={numeroSerie} onChange={(e) => setNumeroSerie(e.target.value)} /></div>}
+          {administrador && tipo !== "access-point" && <div><label className={rotulo} htmlFor="numeroSerie">Número de série</label><input id="numeroSerie" className={campo} value={numeroSerie} onChange={(e) => setNumeroSerie(e.target.value)} /></div>}
           <div><label className={rotulo} htmlFor="localizacao">{tipo === "access-point" ? "Rack / localização" : "Sala / setor / localização"}</label><input id="localizacao" className={campo} value={localizacao} onChange={(e) => setLocalizacao(e.target.value)} /></div>
           <div><label className={rotulo} htmlFor="status">Status</label><select id="status" className={campo} value={status} onChange={(e) => setStatus(e.target.value)}>{tipo === "access-point" ? <><option value="OK">OK</option><option value="Atenção">Atenção</option><option value="Em manutenção">Em manutenção</option><option value="Inativo">Inativo</option></> : tipo === "chromebook" ? <><option value="em-uso">Em uso</option><option value="disponivel">Disponível</option><option value="reserva">Reserva</option><option value="para-descarte">Para descarte</option></> : <><option value="disponivel">Disponível</option><option value="em-uso">Em uso</option><option value="reserva">Reserva</option><option value="em-reparo">Em reparo</option><option value="inativo">Inativo</option><option value="para-descarte">Para descarte</option></>}</select></div>
         </div>
