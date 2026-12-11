@@ -306,6 +306,9 @@ export async function GET(request: Request) {
 
   const usuario = autenticacao.usuario;
   const administrador = ehAdministrador(usuario);
+  if (!administrador) {
+    return erroJson("Somente administradores podem consultar o histórico de manutenções e reparos.", 403);
+  }
 
   const url = new URL(request.url);
   const unidadeSolicitada = url.searchParams.get("unidade");
