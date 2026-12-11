@@ -57,7 +57,7 @@ async function gerarPng(item: Etiqueta) {
   ctx.textBaseline = "middle";
   ctx.fillText("SEICE MANAGER", 42, 56);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#8a6b00";
+  ctx.fillStyle = "#f2c300";
   ctx.font = "bold 36px Arial";
   ctx.fillText(`UNIDADE ${item.unidade}`, 1358, 56);
   ctx.textAlign = "left";
@@ -77,7 +77,7 @@ async function gerarPng(item: Etiqueta) {
 
   const campos = [
     { texto: nomeEquipamento(item), cor: "#172b43" },
-    { texto: `PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, cor: "#8a6b00" },
+    { texto: `PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, cor: "#000000" },
     { texto: `SETOR: ${item.setor || "NÃO INFORMADO"}`, cor: "#172b43" },
   ].map(campo => {
     const linhas: string[] = [];
@@ -113,7 +113,7 @@ async function gerarPng(item: Etiqueta) {
 
   ctx.fillStyle = "#cbd5df";
   ctx.fillRect(42, 690, 1316, 2);
-  ctx.fillStyle = "#f2c300";
+  ctx.fillStyle = "#000000";
   ctx.font = "bold 27px Arial";
   ctx.textAlign = "center";
   ctx.fillText("EQUIPE DE TECNOLOGIA • COLÉGIO SEICE", 700, 750);
@@ -341,11 +341,11 @@ export default function EtiquetasPage() {
           .etiqueta-cabecalho span { color: #8a6b00 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
           .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
           .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
-          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: flex-start !important; gap: 1mm !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
+          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: flex-start !important; gap: 1mm !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #000 !important; }
           .etiqueta-dados > * { font-size: 6pt !important; line-height: 1.1 !important; font-weight: 400 !important; }
           .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
-          .etiqueta-dados .etiqueta-patrimonio { color: #f2c300 !important; font-weight: 700 !important; }
-          .etiqueta footer { flex: 0 0 auto !important; border-top: .25mm solid #cbd5df !important; padding-top: .8mm !important; color: #f2c300 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
+          .etiqueta-dados .etiqueta-patrimonio { color: #000 !important; font-weight: 700 !important; }
+          .etiqueta footer { flex: 0 0 auto !important; border-top: .25mm solid #cbd5df !important; padding-top: .8mm !important; color: #000 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
         }
       `}</style>
     </main>
