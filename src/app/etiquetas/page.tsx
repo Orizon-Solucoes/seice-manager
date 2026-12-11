@@ -147,7 +147,7 @@ export default function EtiquetasPage() {
         if (!resposta.ok) throw new Error(dados.erro || "Falha ao carregar equipamentos.");
         if (ativo) {
           setItens(dados);
-          if (equipamentoInicial) setSelecionados([equipamentoInicial]);
+          if (equipamentoInicial && dados.some((item: Etiqueta) => item.id === equipamentoInicial)) setSelecionados([equipamentoInicial]);
         }
       } catch (e) {
         if (ativo) setErro(e instanceof Error ? e.message : "Erro ao carregar etiquetas.");
