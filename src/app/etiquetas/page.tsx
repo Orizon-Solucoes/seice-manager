@@ -24,6 +24,94 @@ function urlQr(token: string) {
   return `https://api.qrserver.com/v1/create-qr-code/?size=420x420&format=png&margin=8&data=${encodeURIComponent(destino)}`;
 }
 
+function baixarArquivo(blob: Blob, nome: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = nome;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function gerarPng(item: Etiqueta) {
+  const resposta = await fetch(urlQr(item.token));
+  if (!resposta.ok) throw new Error("Não foi possível gerar o QR Code.");
+  const qrBlob = await resposta.blob();
+  const qrImagem = await createImageBitmap(qrBlob);
+  const canvas = document.createElement("canvas");
+  canvas.width = 1400;
+  canvas.height = 800;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Seu navegador não conseguiu preparar a imagem.");
+
+  ctx.fillStyle = "#25282d";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#171a20";
+  ctx.fillRect(0, 0, canvas.width, 112);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 43px Arial";
+  ctx.textBaseline = "middle";
+  ctx.fillText("SEICE MANAGER", 42, 56);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#f2c300";
+  ctx.font = "bold 36px Arial";
+  ctx.fillText(`UNIDADE ${item.unidade}`, 1358, 56);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(42, 148, 500, 500);
+  ctx.drawImage(qrImagem, 72, 178, 440, 440);
+  qrImagem.close();
+
+  const x = 590;
+  const maxWidth = 765;
+  let y = 220;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 42px Arial";
+  const nome = nomeEquipamento(item);
+  const palavras = nome.split(" ");
+  let linha = "";
+  for (const palavra of palavras) {
+    const teste = linha ? `${linha} ${palavra}` : palavra;
+    if (ctx.measureText(teste).width > maxWidth && linha) {
+      ctx.fillText(linha, x, y);
+      y += 54;
+      linha = palavra;
+    } else linha = teste;
+  }
+  if (linha) ctx.fillText(linha, x, y);
+
+  y += 90;
+  ctx.fillStyle = "#f2c300";
+  ctx.font = "bold 36px Arial";
+  ctx.fillText(`PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, x, y);
+  y += 70;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "30px Arial";
+  ctx.fillText(`SETOR: ${item.setor || "NÃO INFORMADO"}`, x, y);
+  if (item.mac) {
+    y += 58;
+    ctx.font = "26px Arial";
+    ctx.fillText(`MAC: ${item.mac}`, x, y);
+  }
+
+  ctx.fillStyle = "#55585d";
+  ctx.fillRect(42, 690, 1316, 2);
+  ctx.fillStyle = "#f2c300";
+  ctx.font = "bold 27px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("EQUIPE DE TECNOLOGIA • COLÉGIO SEICE", 700, 750);
+
+  const png = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Falha ao exportar PNG.")), "image/png"),
+  );
+  const patrimonio = (item.patrimonio || item.id).replace(/[^a-zA-Z0-9_-]/g, "-");
+  baixarArquivo(png, `etiqueta-${patrimonio}.png`);
+}
+
 export default function EtiquetasPage() {
   const { unidadeAtiva, unidadeCarregada } = useUnidade();
   const [itens, setItens] = useState<Etiqueta[]>([]);
@@ -31,6 +119,7 @@ export default function EtiquetasPage() {
   const [busca, setBusca] = useState("");
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
+  const [salvandoPng, setSalvandoPng] = useState(false);
 
   useEffect(() => {
     if (!unidadeCarregada) return;
@@ -69,6 +158,18 @@ export default function EtiquetasPage() {
   function imprimir() {
     if (selecionados.length) window.print();
   }
+  async function salvarPngSelecionadas() {
+    if (!paraImprimir.length || salvandoPng) return;
+    setSalvandoPng(true);
+    setErro("");
+    try {
+      for (const item of paraImprimir) await gerarPng(item);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível salvar as imagens PNG.");
+    } finally {
+      setSalvandoPng(false);
+    }
+  }
 
   const paraImprimir = itens.filter(i => selecionados.includes(i.id));
 
@@ -78,7 +179,7 @@ export default function EtiquetasPage() {
         <div className="mb-6">
           <p className="text-xs font-bold uppercase tracking-[.14em] text-[#64819b] dark:text-[#8da9c4]">Patrimônio / Unidade {unidadeAtiva}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#172b43] dark:text-[#eef4ed]">Etiquetas QR Code</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Encontre os equipamentos e selecione os que deseja imprimir.</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Encontre os equipamentos e selecione os que deseja exportar.</p>
         </div>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
@@ -138,11 +239,16 @@ export default function EtiquetasPage() {
         </section>
 
         {selecionados.length > 0 && (
-          <div className="sticky bottom-4 z-10 mt-5 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-[#465361] dark:bg-[#29333e]/95">
-            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{selecionados.length} etiqueta(s) pronta(s)</span>
-            <button type="button" onClick={imprimir} className="rounded-xl bg-[#173b5e] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#24547f] dark:bg-[#8da9c4] dark:text-[#10253b] dark:hover:bg-[#a9c0d5]">
-              Imprimir etiquetas
-            </button>
+          <div className="sticky bottom-4 z-10 mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur dark:border-[#465361] dark:bg-[#29333e]/95">
+            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{selecionados.length} etiqueta(s) selecionada(s)</span>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={salvarPngSelecionadas} disabled={salvandoPng} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#173b5e] bg-white px-4 py-2.5 text-sm font-bold text-[#173b5e] shadow-sm transition hover:bg-[#edf3f8] disabled:cursor-wait disabled:opacity-60 dark:border-[#a9c5df] dark:bg-[#202a34] dark:text-[#d9e8f5] dark:hover:bg-[#34485b]">
+                {salvandoPng ? "Gerando PNG..." : "Salvar PNG"}
+              </button>
+              <button type="button" onClick={imprimir} className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#173b5e] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0b2545] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#64819b] focus-visible:ring-offset-2 dark:bg-[#dce8f2] dark:text-[#10253b] dark:hover:bg-white">
+                Imprimir / Salvar PDF
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -170,21 +276,59 @@ export default function EtiquetasPage() {
       <style jsx global>{`
         .etiquetas-impressao { display: none; }
         @media print {
-          @page { size: A4 portrait; margin: 8mm; }
-          html, body { background: #fff !important; }
+          @page { size: A4 portrait; margin: 10mm; }
+          html, body { width: 190mm; min-height: 277mm; margin: 0 !important; padding: 0 !important; background: #fff !important; }
           body * { visibility: hidden !important; }
           .etiquetas-impressao, .etiquetas-impressao * { visibility: visible !important; }
-          .etiquetas-impressao { display: grid !important; grid-template-columns: repeat(2, 70mm); grid-auto-rows: 40mm; gap: 4mm; justify-content: center; }
-          .etiqueta { width: 70mm; height: 40mm; overflow: hidden; display: flex; flex-direction: column; padding: 1.7mm; background: #25282d !important; color: #fff !important; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; font-family: Arial, sans-serif; }
-          .etiqueta-cabecalho { display: flex; justify-content: space-between; align-items: center; background: #171a20 !important; padding: 1.1mm 1.6mm; font-size: 7.5pt; color: #fff !important; }
-          .etiqueta-cabecalho span { color: #f2c300 !important; font-weight: 800; font-size: 6.5pt; }
-          .etiqueta-corpo { display: flex; align-items: center; gap: 2mm; flex: 1; min-height: 0; padding: 1mm 0; }
-          .etiqueta-qr { width: 21mm; height: 21mm; flex: 0 0 21mm; background: #fff !important; padding: .8mm; object-fit: contain; }
-          .etiqueta-dados { min-width: 0; display: flex; flex-direction: column; gap: .9mm; font-size: 6pt; line-height: 1.1; overflow-wrap: anywhere; }
-          .etiqueta-nome { font-size: 6.8pt; line-height: 1.08; }
-          .etiqueta-patrimonio { color: #f2c300 !important; font-size: 6.5pt; }
-          .etiqueta-dados small { font-size: 5pt; }
-          .etiqueta footer { border-top: .25mm solid #55585d; padding-top: .8mm; color: #f2c300 !important; font-size: 5.5pt; font-weight: 800; text-align: center; }
+          .etiquetas-impressao {
+            display: grid !important;
+            width: 144mm !important;
+            margin: 0 auto !important;
+            padding: 0 !important;
+            grid-template-columns: repeat(2, 70mm) !important;
+            grid-auto-rows: 40mm !important;
+            column-gap: 4mm !important;
+            row-gap: 4mm !important;
+            justify-content: center !important;
+            align-content: start !important;
+          }
+          .etiqueta {
+            box-sizing: border-box !important;
+            width: 70mm !important;
+            height: 40mm !important;
+            min-width: 70mm !important;
+            max-width: 70mm !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 1.7mm !important;
+            background: #25282d !important;
+            color: #fff !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            print-color-adjust: exact !important;
+            -webkit-print-color-adjust: exact !important;
+            font-family: Arial, sans-serif !important;
+          }
+          .etiqueta-cabecalho {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex: 0 0 auto !important;
+            background: #171a20 !important;
+            padding: 1.1mm 1.6mm !important;
+            font-size: 7.5pt !important;
+            color: #fff !important;
+          }
+          .etiqueta-cabecalho span { color: #f2c300 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
+          .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
+          .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
+          .etiqueta-dados { min-width: 0 !important; display: flex !important; flex-direction: column !important; gap: .9mm !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
+          .etiqueta-nome { font-size: 6.8pt !important; line-height: 1.08 !important; }
+          .etiqueta-patrimonio { color: #f2c300 !important; font-size: 6.5pt !important; }
+          .etiqueta-dados small { font-size: 5pt !important; }
+          .etiqueta footer { flex: 0 0 auto !important; border-top: .25mm solid #55585d !important; padding-top: .8mm !important; color: #f2c300 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
         }
       `}</style>
     </main>
