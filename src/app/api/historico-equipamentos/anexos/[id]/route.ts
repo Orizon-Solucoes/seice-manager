@@ -2,6 +2,7 @@
 import type { RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { analisarAnexo } from "@/lib/anexos";
 import {
   obterUsuarioAutenticado,
   podeAcessarUnidade,
@@ -72,24 +73,30 @@ export async function GET(
       return NextResponse.json({ erro: "Anexo não encontrado." }, { status: 404 });
     }
 
-    const separador = anexo.conteudo_base64.indexOf(",");
+    const arquivo = analisarAnexo(anexo.conteudo_base64);
+    if (!arquivo) {
+      return NextResponse.json(
+        { erro: "O conteúdo do anexo é inválido." },
+        { status: 422, headers: { "Cache-Control": "no-store" } },
+      );
+    }
 
-    const base64 =
-      anexo.conteudo_base64.startsWith("data:") && separador >= 0
-        ? anexo.conteudo_base64.slice(separador + 1)
-        : anexo.conteudo_base64;
-
-    const bytes = Buffer.from(base64, "base64");
-    const tipoMime = anexo.tipo_mime || "application/octet-stream";
+    // Apenas imagens raster e PDF identificados pelo conteúdo podem abrir inline.
+    // HTML, SVG, scripts e formatos desconhecidos são sempre baixados como binário.
+    const podeAbrirInline =
+      arquivo.tipoMime.startsWith("image/") ||
+      arquivo.tipoMime === "application/pdf";
     const nomeSeguro = anexo.nome_arquivo.replace(/[\r\n"]/g, "_");
 
-    return new Response(bytes, {
+    return new Response(arquivo.bytes, {
       status: 200,
       headers: {
-        "Content-Type": tipoMime,
-        "Content-Length": String(bytes.byteLength),
-        "Content-Disposition": `inline; filename="${nomeSeguro}"; filename*=UTF-8''${encodeURIComponent(anexo.nome_arquivo)}`,
+        "Content-Type": arquivo.tipoMime,
+        "Content-Length": String(arquivo.tamanhoBytes),
+        "Content-Disposition": `${podeAbrirInline ? "inline" : "attachment"}; filename="${nomeSeguro}"; filename*=UTF-8''${encodeURIComponent(anexo.nome_arquivo)}`,
         "X-Content-Type-Options": "nosniff",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "Referrer-Policy": "no-referrer",
         "Cache-Control": "private, no-store",
       },
     });

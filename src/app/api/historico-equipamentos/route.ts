@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { analisarAnexo } from "@/lib/anexos";
 import {
   obterUsuarioAutenticado,
   podeAcessarUnidade,
@@ -274,22 +275,21 @@ function validarDados(
       if (
         !anexo ||
         typeof anexo.nome !== "string" ||
-        typeof anexo.dados !== "string" ||
+        !anexo.nome.trim() ||
+        anexo.nome.length > 255 ||
         !Number.isFinite(anexo.tamanho) ||
-        anexo.tamanho < 0
+        anexo.tamanho <= 0
       ) {
         return "Um dos anexos é inválido.";
       }
 
-      if (anexo.tamanho > MAX_TAMANHO_ANEXO) {
-        return "Cada anexo deve ter no máximo 5 MB.";
+      const arquivo = analisarAnexo(anexo.dados);
+      if (!arquivo || arquivo.tamanhoBytes !== anexo.tamanho) {
+        return "Um dos anexos está corrompido ou possui tamanho incompatível.";
       }
 
-      if (
-        Buffer.byteLength(anexo.dados, "utf8") >
-        MAX_TAMANHO_ANEXO * 1.5
-      ) {
-        return "Um dos anexos ultrapassa o tamanho permitido.";
+      if (arquivo.tamanhoBytes > MAX_TAMANHO_ANEXO) {
+        return "Cada anexo deve ter no máximo 5 MB.";
       }
     }
   }
@@ -632,8 +632,8 @@ export async function POST(request: Request) {
         [
           id,
           anexo.nome.slice(0, 255),
-          texto(anexo.tipo) || null,
-          anexo.tamanho,
+          analisarAnexo(anexo.dados)?.tipoMime ?? "application/octet-stream",
+          analisarAnexo(anexo.dados)?.tamanhoBytes ?? 0,
           anexo.dados,
         ],
       );
