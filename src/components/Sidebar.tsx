@@ -39,7 +39,6 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
     { titulo: "Visão geral", links: [{ href: "/", label: "Dashboard", icon: "⌂", active: pathname === "/" }] },
     { titulo: "Patrimônio", links: [
       { href: "/equipamentos", label: "Todos os equipamentos", icon: "▦", active: pathname === "/equipamentos" },
-      { href: "/etiquetas", label: "Etiquetas QR Code", icon: "▧", active: pathname.startsWith("/etiquetas") },
       { href: "/chromebooks", label: "Chromebooks", icon: "▣", active: pathname.startsWith("/chromebooks") },
       { href: "/notebooks", label: "Notebooks", icon: "▱", active: pathname.startsWith("/notebooks") },
       { href: "/projetores", label: "Projetores", icon: "◉", active: pathname.startsWith("/projetores") },
@@ -52,6 +51,7 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
       { href: "/historico", label: "Histórico de serviços", icon: "◷", active: pathname.startsWith("/historico") },
     ] },
     { titulo: "Gestão", links: [
+      { href: "/etiquetas", label: "Etiquetas QR Code", icon: "▧", active: pathname.startsWith("/etiquetas") },
       { href: "/cadastros", label: "Cadastros", icon: "＋", active: pathname === "/cadastros" || pathname.startsWith("/cadastros/") },
       { href: "/relatorios/gastos", label: "Relatório de gastos", icon: "↗", active: pathname.startsWith("/relatorios") },
       ...(podeGerenciarUsuarios ? [{ href: "/usuarios", label: "Usuários", icon: "♙", active: pathname.startsWith("/usuarios") }] : []),
