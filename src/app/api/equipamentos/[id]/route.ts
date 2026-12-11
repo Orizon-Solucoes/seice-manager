@@ -3,7 +3,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import {
-  obterUsuarioAutenticado,
+  ehAdministrador,\n  obterUsuarioAutenticado,
   podeAcessarUnidade,
   type UsuarioAutenticado,
 } from "@/lib/auth";
@@ -156,11 +156,11 @@ export async function PATCH(
     const tipo = texto(body.tipo);
     const fabricante = texto(body.fabricante) || null;
     const modelo = texto(body.modelo) || null;
-    const numeroSerie = texto(body.numeroSerie) || null;
+    let numeroSerie = texto(body.numeroSerie) || null;
     const localizacao = texto(body.localizacao) || null;
     const status = texto(body.status);
-    const observacoes = texto(body.observacoes) || null;
-    const detalhes = detalhesValidos(body.detalhes);
+    let observacoes = texto(body.observacoes) || null;
+    let detalhes = detalhesValidos(body.detalhes);\n\n    if (!ehAdministrador(usuario)) {\n      const [atuais] = await pool.execute<(RowDataPacket & { numero_serie: string | null; observacoes: string | null; detalhes: unknown })[]>(\n        "SELECT numero_serie, observacoes, detalhes FROM equipamentos WHERE id = ? LIMIT 1",\n        [id],\n      );\n      const atual = atuais[0];\n      if (atual) {\n        numeroSerie = atual.numero_serie;\n        observacoes = atual.observacoes;\n        let detalhesAtuais: Record<string, unknown> = {};\n        if (atual.detalhes && typeof atual.detalhes === "object" && !Array.isArray(atual.detalhes)) detalhesAtuais = atual.detalhes as Record<string, unknown>;\n        else if (typeof atual.detalhes === "string") {\n          try { const parsed: unknown = JSON.parse(atual.detalhes); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) detalhesAtuais = parsed as Record<string, unknown>; } catch { /* mantém campos disponíveis */ }\n        }\n        const sensiveis = /mac|ip|serie|serial|observ|bloco|rack|senha|password/i;\n        detalhes = { ...detalhes, ...Object.fromEntries(Object.entries(detalhesAtuais).filter(([chave]) => sensiveis.test(chave))) };\n      }\n    }
 
     if (!TIPOS.includes(tipo as TipoEquipamento)) {
       return erroJson("Selecione um tipo de equipamento válido.", 400);
