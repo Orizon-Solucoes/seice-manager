@@ -96,7 +96,6 @@ async function gerarPng(item: Etiqueta) {
   desenharCampo(nomeEquipamento(item), "#ffffff");
   desenharCampo(`PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, "#f2c300");
   desenharCampo(`SETOR: ${item.setor || "NÃO INFORMADO"}`, "#ffffff");
-  if (item.mac) desenharCampo(`MAC: ${item.mac}`, "#ffffff");
 
   ctx.fillStyle = "#55585d";
   ctx.fillRect(42, 690, 1316, 2);
@@ -265,7 +264,6 @@ export default function EtiquetasPage() {
                 <strong className="etiqueta-nome">{nomeEquipamento(item)}</strong>
                 <b className="etiqueta-patrimonio">PATRIMÔNIO: {item.patrimonio || "NÃO INFORMADO"}</b>
                 <span>SETOR: {item.setor || "NÃO INFORMADO"}</span>
-                {item.mac && <small>MAC: {item.mac}</small>}
               </div>
             </div>
             <footer>EQUIPE DE TECNOLOGIA • COLÉGIO SEICE</footer>
