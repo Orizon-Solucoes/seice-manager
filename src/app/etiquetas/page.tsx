@@ -96,10 +96,10 @@ async function gerarPng(item: Etiqueta) {
   });
 
   const totalAlturaTexto = campos.reduce((total, campo) => total + campo.linhas.length * lineHeight, 0);
-  const espacoEntreCampos = campos.length > 1
-    ? Math.max(12, (fimDados - topoDados - totalAlturaTexto) / (campos.length - 1))
-    : 0;
-  let y = topoDados;
+  // Distribui os três campos verticalmente, um abaixo do outro, com respiro
+  // também antes do primeiro e depois do último campo.
+  const espacoVertical = Math.max(12, (fimDados - topoDados - totalAlturaTexto) / (campos.length + 1));
+  let y = topoDados + espacoVertical;
 
   for (const campo of campos) {
     ctx.fillStyle = campo.cor;
@@ -107,7 +107,7 @@ async function gerarPng(item: Etiqueta) {
       ctx.fillText(linha, x, y);
       y += lineHeight;
     }
-    y += espacoEntreCampos;
+    y += espacoVertical;
   }
 
   ctx.fillStyle = "#55585d";
@@ -335,7 +335,7 @@ export default function EtiquetasPage() {
           .etiqueta-cabecalho span { color: #f2c300 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
           .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
           .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
-          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: space-between !important; gap: 0 !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
+          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: space-evenly !important; gap: 0 !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
           .etiqueta-dados > * { font-size: 6pt !important; line-height: 1.1 !important; font-weight: 400 !important; }
           .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
           .etiqueta-dados .etiqueta-patrimonio { color: #f2c300 !important; font-weight: 700 !important; }
