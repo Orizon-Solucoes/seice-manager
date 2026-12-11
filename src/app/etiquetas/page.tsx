@@ -6,7 +6,7 @@ import { useUnidade } from "@/components/UnidadeProvider";
 type Etiqueta = {
   id: string; token: string; patrimonio: string; tipo: string;
   fabricante: string; modelo: string; mac: string; unidade: "CE" | "JP";
-  setor: string; bloco: string;
+  setor: string; bloco: string; busca: string;
 };
 
 const nomeTipo: Record<string, string> = {
@@ -29,7 +29,6 @@ export default function EtiquetasPage() {
   const [itens, setItens] = useState<Etiqueta[]>([]);
   const [selecionados, setSelecionados] = useState<string[]>([]);
   const [busca, setBusca] = useState("");
-  const [setor, setSetor] = useState("todos");
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
@@ -51,14 +50,10 @@ export default function EtiquetasPage() {
     return () => { ativo = false; };
   }, [unidadeAtiva, unidadeCarregada]);
 
-  const setores = useMemo(() => Array.from(new Set(itens.map(i => i.setor).filter(Boolean))).sort(), [itens]);
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
-    return itens.filter(i =>
-      (setor === "todos" || i.setor === setor) &&
-      (!termo || [i.patrimonio, i.fabricante, i.modelo, i.tipo, i.setor, i.mac].join(" ").toLocaleLowerCase("pt-BR").includes(termo))
-    );
-  }, [itens, busca, setor]);
+    return itens.filter(i => !termo || i.busca.toLocaleLowerCase("pt-BR").includes(termo));
+  }, [itens, busca]);
 
   function alternar(id: string) {
     setSelecionados(atual => atual.includes(id) ? atual.filter(x => x !== id) : [...atual, id]);
@@ -71,54 +66,43 @@ export default function EtiquetasPage() {
   const paraImprimir = itens.filter(i => selecionados.includes(i.id));
 
   return (
-    <main className="min-h-screen bg-gray-100 p-4 sm:p-7 dark:bg-[#171916]">
+    <main className="min-h-screen bg-gray-100 p-4 sm:p-7 xl:p-9 dark:bg-[#3a3a3f]">
       <div className="mx-auto max-w-7xl print:hidden">
         <header className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.16em] text-[#956515]">Patrimônio · {unidadeAtiva}</p>
-            <h1 className="mt-1 text-3xl font-black tracking-tight">Etiquetas QR Code</h1>
-            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Selecione os equipamentos e gere uma folha A4 com as etiquetas.</p>
+            <p className="text-xs font-bold uppercase tracking-[.16em] text-teal-700 dark:text-teal-300">Patrimônio · {unidadeAtiva}</p>
+            <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">Etiquetas QR Code</h1>
           </div>
           <button type="button" onClick={imprimir} disabled={!selecionados.length}
-            className="rounded-xl bg-[#252620] px-5 py-3 text-sm font-bold text-white disabled:opacity-40 dark:bg-[#f5cf24] dark:text-[#242318]">
-            Imprimir / salvar PDF ({selecionados.length})
+            className="rounded-xl bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-gray-700 disabled:opacity-40 dark:bg-white dark:text-gray-900">
+            Imprimir ({selecionados.length})
           </button>
         </header>
 
-        <section className="mb-4 grid gap-3 rounded-2xl border bg-white p-4 shadow-sm sm:grid-cols-[1fr_240px] dark:border-[#3b4038] dark:bg-[#22251f]">
-          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Buscar patrimônio, equipamento, MAC ou setor..."
-            className="min-h-11 rounded-xl border border-gray-300 bg-white px-4 text-sm text-gray-900 dark:border-[#51574d] dark:bg-[#30342d] dark:text-white" />
-          <select value={setor} onChange={e => setSetor(e.target.value)}
-            className="min-h-11 rounded-xl border border-gray-300 bg-white px-4 text-sm text-gray-900 dark:border-[#51574d] dark:bg-[#30342d] dark:text-white">
-            <option value="todos">Todos os setores</option>
-            {setores.map(s => <option key={s} value={s}>{s}</option>)}
-          </select>
+        <section className="mb-4 rounded-2xl border border-teal-100 bg-white p-3 shadow-sm dark:border-[#2b454c] dark:bg-[#1c2a33]">
+          <input value={busca} onChange={e => setBusca(e.target.value)} placeholder="Pesquisar qualquer informação do equipamento..."
+            className="min-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 text-sm text-gray-900 outline-none dark:border-[#55555c] dark:bg-[#333338] dark:text-white" />
         </section>
-
-        <section className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-white p-3 dark:border-[#3b4038] dark:bg-[#22251f]">
-          <p className="text-sm text-gray-600 dark:text-gray-300">{filtrados.length} equipamento(s) encontrados</p>
+        <section className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-600 dark:text-gray-300">{filtrados.length} encontrados · {selecionados.length} selecionados</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setSelecionados(filtrados.map(i => i.id))}
-              className="rounded-lg border px-3 py-2 text-xs font-semibold">Selecionar filtrados</button>
-            <button type="button" onClick={() => setSelecionados([])}
-              className="rounded-lg border px-3 py-2 text-xs font-semibold">Limpar seleção</button>
+            <button type="button" onClick={() => setSelecionados(filtrados.map(i => i.id))} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-800 dark:border-[#55555c] dark:bg-[#1c2a33] dark:text-gray-100">Selecionar todos</button>
+            <button type="button" onClick={() => setSelecionados([])} className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-semibold text-gray-800 dark:border-[#55555c] dark:bg-[#1c2a33] dark:text-gray-100">Limpar</button>
           </div>
         </section>
 
         {erro && <p role="alert" className="mb-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-800">{erro}</p>}
         {carregando ? <p className="rounded-xl bg-white p-8 text-sm dark:bg-[#22251f]">Carregando equipamentos...</p> :
-          <section className="overflow-hidden rounded-2xl border bg-white dark:border-[#3b4038] dark:bg-[#22251f]">
-            {filtrados.map(item => <label key={item.id} className="flex cursor-pointer items-center gap-3 border-b p-4 last:border-0 dark:border-[#3b4038]">
-              <input type="checkbox" checked={selecionados.includes(item.id)} onChange={() => alternar(item.id)} className="h-4 w-4 accent-[#b89500]" />
+          <section className="overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-sm dark:border-[#2b454c] dark:bg-[#1c2a33]">
+            {filtrados.map(item => <label key={item.id} className="flex cursor-pointer items-center gap-3 border-b border-gray-100 px-4 py-3 last:border-0 hover:bg-teal-50/60 dark:border-[#55555c] dark:hover:bg-[#20363e]">
+              <input type="checkbox" checked={selecionados.includes(item.id)} onChange={() => alternar(item.id)} className="h-4 w-4 accent-teal-700" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold">{nomeEquipamento(item)}</span>
-                <span className="mt-1 block text-xs text-gray-500">{item.patrimonio || "Sem patrimônio"} · {item.setor || "Setor não informado"} · Unidade {item.unidade}</span>
+                <span className="block truncate text-sm font-semibold text-gray-900 dark:text-gray-100">{nomeEquipamento(item)}</span>
+                <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">Nº {item.patrimonio || item.id}</span>
               </span>
-              {selecionados.includes(item.id) && <span className="text-xs font-semibold text-green-700">Selecionado</span>}
             </label>)}
             {!filtrados.length && <p className="p-8 text-center text-sm text-gray-500">Nenhum equipamento encontrado.</p>}
           </section>}
-        <p className="mt-4 text-xs text-gray-500">A medida inicial será 7 × 5 cm. Ajustaremos após o primeiro teste físico de impressão.</p>
       </div>
 
       <section className="etiquetas-impressao">
