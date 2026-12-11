@@ -26,10 +26,11 @@ export async function GET(_request: Request, context: { params: Promise<{ token:
     // Esta rota é pública e retorna somente os campos permitidos para consulta por QR.
     const [rows] = await pool.execute<(RowDataPacket & {
       unidade_id: "CE" | "JP"; patrimonio: string | null; tipo: string;
-      fabricante: string | null; modelo: string | null; localizacao: string | null;
-      status: string; detalhes: unknown;
+      fabricante: string | null; modelo: string | null; numero_serie: string | null;
+      localizacao: string | null; status: string; detalhes: unknown;
     })[]>(
-      `SELECT unidade_id, patrimonio, tipo, fabricante, modelo, localizacao, status, detalhes
+      `SELECT unidade_id, patrimonio, tipo, fabricante, modelo, numero_serie,
+              localizacao, status, detalhes
        FROM equipamentos WHERE qr_token = ? LIMIT 1`,
       [token],
     );
@@ -43,6 +44,9 @@ export async function GET(_request: Request, context: { params: Promise<{ token:
       tipo: item.tipo,
       fabricante: item.fabricante ?? "",
       modelo: item.modelo ?? "",
+      nome: [item.tipo, item.fabricante, item.modelo].filter(Boolean).join(" "),
+      numeroSerie: item.numero_serie ?? "",
+      localizacao: item.localizacao ?? "",
       setor: typeof detalhes.setor === "string" ? detalhes.setor : item.localizacao ?? "",
       status: item.status,
     }, { headers: { "Cache-Control": "no-store" } });
