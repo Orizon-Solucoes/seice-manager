@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
-import { obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
+import { ehAdministrador, obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,6 +70,8 @@ function apresentar(r: APRow) {
 export async function GET(request: Request) {
   try {
     const c = await contexto(request); if ("erro" in c) return c.erro;
+    const usuario = await obterUsuarioAutenticado();
+    if (!usuario || !ehAdministrador(usuario)) return erro("Somente administradores podem consultar os dados técnicos dos APs.", 403);
     const [rows] = await pool.execute<APRow[]>(
       "SELECT id, unidade_id, fabricante, modelo, localizacao, mac_address, status, observacoes, detalhes, created_at, updated_at FROM equipamentos WHERE unidade_id = ? AND tipo = 'access-point' ORDER BY JSON_UNQUOTE(JSON_EXTRACT(detalhes, '$.bloco')), localizacao, fabricante, modelo",
       [c.unidade],
@@ -84,6 +86,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const c = await contexto(request); if ("erro" in c) return c.erro;
+    const usuario = await obterUsuarioAutenticado();
+    if (!usuario || !ehAdministrador(usuario)) return erro("Somente administradores podem editar os dados técnicos dos APs.", 403);
     const b: unknown = await request.json();
     if (!b || typeof b !== "object" || Array.isArray(b)) return erro("Dados inválidos.", 400);
     const v = validar(b as Record<string, unknown>); if (!v.ok) return erro(v.erro, 400);
