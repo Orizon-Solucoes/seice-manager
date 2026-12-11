@@ -47,17 +47,17 @@ async function gerarPng(item: Etiqueta) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Seu navegador não conseguiu preparar a imagem.");
 
-  ctx.fillStyle = "#25282d";
+  ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#171a20";
+  ctx.fillStyle = "#e8edf2";
   ctx.fillRect(0, 0, canvas.width, 112);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = "#172b43";
   ctx.font = "bold 43px Arial";
   ctx.textBaseline = "middle";
   ctx.fillText("SEICE MANAGER", 42, 56);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#f2c300";
+  ctx.fillStyle = "#8a6b00";
   ctx.font = "bold 36px Arial";
   ctx.fillText(`UNIDADE ${item.unidade}`, 1358, 56);
   ctx.textAlign = "left";
@@ -76,9 +76,9 @@ async function gerarPng(item: Etiqueta) {
   ctx.textBaseline = "top";
 
   const campos = [
-    { texto: nomeEquipamento(item), cor: "#ffffff" },
-    { texto: `PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, cor: "#f2c300" },
-    { texto: `SETOR: ${item.setor || "NÃO INFORMADO"}`, cor: "#ffffff" },
+    { texto: nomeEquipamento(item), cor: "#172b43" },
+    { texto: `PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, cor: "#8a6b00" },
+    { texto: `SETOR: ${item.setor || "NÃO INFORMADO"}`, cor: "#172b43" },
   ].map(campo => {
     const linhas: string[] = [];
     const palavras = campo.texto.split(" ");
@@ -111,7 +111,7 @@ async function gerarPng(item: Etiqueta) {
     if (indice < campos.length - 1) y += espacoEntreCampos;
   }
 
-  ctx.fillStyle = "#55585d";
+  ctx.fillStyle = "#cbd5df";
   ctx.fillRect(42, 690, 1316, 2);
   ctx.fillStyle = "#f2c300";
   ctx.font = "bold 27px Arial";
@@ -320,8 +320,8 @@ export default function EtiquetasPage() {
             display: flex !important;
             flex-direction: column !important;
             padding: 1.7mm !important;
-            background: #25282d !important;
-            color: #fff !important;
+            background: #fff !important;
+            color: #172b43 !important;
             break-inside: avoid !important;
             page-break-inside: avoid !important;
             print-color-adjust: exact !important;
@@ -333,19 +333,19 @@ export default function EtiquetasPage() {
             justify-content: space-between !important;
             align-items: center !important;
             flex: 0 0 auto !important;
-            background: #171a20 !important;
+            background: #e8edf2 !important;
             padding: 1.1mm 1.6mm !important;
             font-size: 7.5pt !important;
-            color: #fff !important;
+            color: #172b43 !important;
           }
-          .etiqueta-cabecalho span { color: #f2c300 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
+          .etiqueta-cabecalho span { color: #8a6b00 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
           .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
           .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
           .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: flex-start !important; gap: 1mm !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #fff !important; }
           .etiqueta-dados > * { font-size: 6pt !important; line-height: 1.1 !important; font-weight: 400 !important; }
           .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
           .etiqueta-dados .etiqueta-patrimonio { color: #f2c300 !important; font-weight: 700 !important; }
-          .etiqueta footer { flex: 0 0 auto !important; border-top: .25mm solid #55585d !important; padding-top: .8mm !important; color: #f2c300 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
+          .etiqueta footer { flex: 0 0 auto !important; border-top: .25mm solid #cbd5df !important; padding-top: .8mm !important; color: #f2c300 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
         }
       `}</style>
     </main>
