@@ -17,6 +17,7 @@ const TIPOS = [
   "projetor",
   "catraca",
   "impressora",
+  "access-point",
 ] as const;
 
 const STATUS = [
@@ -145,11 +146,11 @@ export async function PATCH(
     const patrimonio = texto(body.patrimonio) || null;
     if (patrimonio) {
       const [duplicados] = await pool.execute<RowDataPacket[]>(
-        "SELECT id FROM equipamentos WHERE unidade_id = ? AND patrimonio = ? AND id <> ? LIMIT 1",
-        [equipamento.unidade_id, patrimonio, id],
+        "SELECT id FROM equipamentos WHERE patrimonio = ? AND id <> ? LIMIT 1",
+        [patrimonio, id],
       );
       if (duplicados.length > 0) {
-        return erroJson("Já existe um equipamento com essa identificação nesta unidade. Escolha outro número.", 409);
+        return erroJson(Já existe um equipamento com essa identificação no sistema. Escolha outro número.", 409);
       }
     }
     const tipo = texto(body.tipo);
