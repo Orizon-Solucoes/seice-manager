@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
-import { obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
+import { ehAdministrador, obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,6 +39,9 @@ export async function GET(request: Request) {
   try {
     const usuario = await obterUsuarioAutenticado();
     if (!usuario) return NextResponse.json({ erro: "Não autenticado." }, { status: 401 });
+    if (!ehAdministrador(usuario)) {
+      return NextResponse.json({ erro: "Somente administradores podem gerar etiquetas QR Code." }, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
 
     const unidade = new URL(request.url).searchParams.get("unidade");
     if (unidade && !podeAcessarUnidade(usuario, unidade)) {
