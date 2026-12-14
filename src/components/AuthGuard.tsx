@@ -58,7 +58,7 @@ export default function AuthGuard({
         const perfil = dados.usuario?.perfil;
 
         if (
-          pathname.startsWith("/usuarios") &&
+          (pathname.startsWith("/usuarios") || pathname.startsWith("/etiquetas/configuracoes")) &&
           perfil !== "admin"
         ) {
           router.replace("/");

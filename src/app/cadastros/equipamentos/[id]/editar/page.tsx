@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useUnidade } from "@/components/UnidadeProvider";
+import EtiquetaVisual from "@/components/EtiquetaVisual";
+import { CONFIGURACAO_ETIQUETA_PADRAO, type ConfiguracaoEtiqueta, type DadosEtiqueta } from "@/lib/etiquetas-config";
 
 const TIPOS = [
   { valor: "chromebook", nome: "Chromebook" },
@@ -58,6 +60,8 @@ export default function EditarEquipamentoPage() {
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const [administrador, setAdministrador] = useState(false);
+  const [etiquetaDados, setEtiquetaDados] = useState<DadosEtiqueta | null>(null);
+  const [configuracaoEtiqueta, setConfiguracaoEtiqueta] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
 
   useEffect(() => {
     let ativo = true;
@@ -94,6 +98,33 @@ export default function EditarEquipamentoPage() {
       }
     }
     void carregar();
+    return () => { ativo = false; };
+  }, [params.id, unidadeAtiva]);
+
+  useEffect(() => {
+    let ativo = true;
+    async function carregarPermissoesEModelo() {
+      try {
+        const respostaUsuario = await fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" });
+        const dadosUsuario = await respostaUsuario.json().catch(() => ({}));
+        const ehAdmin = respostaUsuario.ok && dadosUsuario.usuario?.perfil === "admin";
+        if (!ativo) return;
+        setAdministrador(ehAdmin);
+        if (!ehAdmin) return;
+        const [respostaEtiquetas, respostaConfiguracao] = await Promise.all([
+          fetch("/api/etiquetas?unidade=" + encodeURIComponent(unidadeAtiva), { cache: "no-store", credentials: "same-origin" }),
+          fetch("/api/etiquetas/configuracao", { cache: "no-store", credentials: "same-origin" }),
+        ]);
+        const [etiquetas, modelo] = await Promise.all([
+          respostaEtiquetas.json().catch(() => []),
+          respostaConfiguracao.json().catch(() => ({})),
+        ]);
+        if (!ativo) return;
+        if (Array.isArray(etiquetas)) setEtiquetaDados(etiquetas.find((item: DadosEtiqueta) => item.id === params.id) ?? null);
+        if (respostaConfiguracao.ok && modelo.configuracao) setConfiguracaoEtiqueta(modelo.configuracao);
+      } catch { /* A tela principal continua disponível mesmo sem a prévia. */ }
+    }
+    void carregarPermissoesEModelo();
     return () => { ativo = false; };
   }, [params.id, unidadeAtiva]);
 
@@ -222,6 +253,14 @@ export default function EditarEquipamentoPage() {
             </div>
           </article>)}
         </div>}
+      </section>}
+      {administrador && etiquetaDados && <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#505057] dark:bg-[#444449]">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 className="text-lg font-semibold text-gray-950 dark:text-white">Etiqueta QR Code</h2><p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Prévia do mesmo modelo usado na impressão.</p></div>
+          <a href={`/etiquetas?equipamento=${encodeURIComponent(params.id)}`} className="rounded-xl bg-[#173b5e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b2545] dark:bg-[#dce8f2] dark:text-[#10253b]">Gerar etiqueta</a>
+        </div>
+        <div className="rounded-xl bg-slate-100 p-3 dark:bg-[#333338]"><EtiquetaVisual item={etiquetaDados} configuracao={configuracaoEtiqueta} /></div>
+        <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">Para alterar os campos impressos, acesse Gestão → Configurações das etiquetas.</p>
       </section>}
     </form>}
   </div></div>;

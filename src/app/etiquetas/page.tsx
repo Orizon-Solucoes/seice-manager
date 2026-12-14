@@ -3,27 +3,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useUnidade } from "@/components/UnidadeProvider";
+import EtiquetaVisual from "@/components/EtiquetaVisual";
+import { CONFIGURACAO_ETIQUETA_PADRAO, nomeCompletoEquipamento, obterCamposEtiqueta, urlQrEtiqueta, type ConfiguracaoEtiqueta, type DadosEtiqueta } from "@/lib/etiquetas-config";
 
-type Etiqueta = {
-  id: string; token: string; patrimonio: string; tipo: string;
-  fabricante: string; modelo: string; mac: string; unidade: "CE" | "JP";
-  setor: string; bloco: string; busca: string;
-};
+type Etiqueta = DadosEtiqueta & { mac: string; bloco: string; busca: string };
 
-const nomeTipo: Record<string, string> = {
-  chromebook: "CHROMEBOOK", notebook: "NOTEBOOK", projetor: "PROJETOR",
-  catraca: "CATRACA", impressora: "IMPRESSORA", "access-point": "ACCESS POINT",
-};
-
-function nomeEquipamento(item: Etiqueta) {
-  return [nomeTipo[item.tipo] ?? item.tipo.toUpperCase(), item.fabricante, item.modelo]
-    .filter(Boolean).join(" ").toUpperCase();
-}
-
-function urlQr(token: string) {
-  const destino = `${window.location.origin}/q/${encodeURIComponent(token)}`;
-  return `https://api.qrserver.com/v1/create-qr-code/?size=420x420&format=png&margin=8&data=${encodeURIComponent(destino)}`;
-}
+const nomeEquipamento = nomeCompletoEquipamento;
 
 function baixarArquivo(blob: Blob, nome: string) {
   const url = URL.createObjectURL(blob);
@@ -36,8 +21,8 @@ function baixarArquivo(blob: Blob, nome: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-async function gerarPng(item: Etiqueta) {
-  const resposta = await fetch(urlQr(item.token));
+async function gerarPng(item: Etiqueta, configuracao: ConfiguracaoEtiqueta) {
+  const resposta = await fetch(urlQrEtiqueta(item.token));
   if (!resposta.ok) throw new Error("Não foi possível gerar o QR Code.");
   const qrBlob = await resposta.blob();
   const qrImagem = await createImageBitmap(qrBlob);
@@ -69,54 +54,33 @@ async function gerarPng(item: Etiqueta) {
 
   const x = 590;
   const maxWidth = 765;
-  const lineHeight = 43;
+  const lineHeight = configuracao.campos.length > 4 ? 34 : 43;
   const topoDados = 165;
-  const fimDados = 665;
   ctx.font = "30px Arial";
   ctx.textBaseline = "top";
-
-  const campos = [
-    { texto: nomeEquipamento(item), cor: "#172b43" },
-    { texto: `PATRIMÔNIO: ${item.patrimonio || "NÃO INFORMADO"}`, cor: "#000000" },
-    { texto: `SETOR: ${item.setor || "NÃO INFORMADO"}`, cor: "#172b43" },
-  ].map(campo => {
+  const campos = obterCamposEtiqueta(item, configuracao).map(campo => {
     const linhas: string[] = [];
-    const palavras = campo.texto.split(" ");
     let linha = "";
-    for (const palavra of palavras) {
-      const teste = linha ? `${linha} ${palavra}` : palavra;
-      if (ctx.measureText(teste).width > maxWidth && linha) {
-        linhas.push(linha);
-        linha = palavra;
-      } else {
-        linha = teste;
-      }
+    for (const palavra of campo.texto.split(" ")) {
+      const teste = linha ? linha + " " + palavra : palavra;
+      if (ctx.measureText(teste).width > maxWidth && linha) { linhas.push(linha); linha = palavra; }
+      else linha = teste;
     }
     if (linha) linhas.push(linha);
-    return { ...campo, linhas };
+    return linhas;
   });
-
-  const espacoEntreCampos = 9;
-  const totalAlturaTexto = campos.reduce((total, campo) => total + campo.linhas.length * lineHeight, 0)
-    + espacoEntreCampos * (campos.length - 1);
-  // Mantém os três campos agrupados, como um único bloco de texto.
   let y = topoDados;
-
-  for (const [indice, campo] of campos.entries()) {
-    ctx.fillStyle = campo.cor;
-    for (const linha of campo.linhas) {
-      ctx.fillText(linha, x, y);
-      y += lineHeight;
-    }
-    if (indice < campos.length - 1) y += espacoEntreCampos;
+  for (const linhas of campos) {
+    ctx.fillStyle = "#000000";
+    for (const linha of linhas) { ctx.fillText(linha, x, y); y += lineHeight; }
+    y += 9;
   }
-
   ctx.fillStyle = "#cbd5df";
   ctx.fillRect(42, 690, 1316, 2);
   ctx.fillStyle = "#000000";
   ctx.font = "bold 27px Arial";
   ctx.textAlign = "center";
-  ctx.fillText("EQUIPE DE TECNOLOGIA • COLÉGIO SEICE", 700, 750);
+  ctx.fillText(configuracao.rodape, 700, 750);
 
   const png = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("Falha ao exportar PNG.")), "image/png"),
@@ -135,6 +99,7 @@ export default function EtiquetasPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [salvandoPng, setSalvandoPng] = useState(false);
+  const [configuracao, setConfiguracao] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
 
   useEffect(() => {
     if (!unidadeCarregada) return;
@@ -156,6 +121,18 @@ export default function EtiquetasPage() {
     void carregar();
     return () => { ativo = false; };
   }, [unidadeAtiva, unidadeCarregada, equipamentoInicial]);
+
+  useEffect(() => {
+    let ativo = true;
+    fetch("/api/etiquetas/configuracao", { cache: "no-store", credentials: "same-origin" })
+      .then(async resposta => {
+        if (!resposta.ok) return;
+        const dados = await resposta.json();
+        if (ativo && dados.configuracao) setConfiguracao(dados.configuracao);
+      })
+      .catch(() => { /* Mantém o modelo padrão se a configuração não estiver disponível. */ });
+    return () => { ativo = false; };
+  }, []);
 
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLocaleLowerCase("pt-BR");
@@ -181,7 +158,7 @@ export default function EtiquetasPage() {
     setSalvandoPng(true);
     setErro("");
     try {
-      for (const item of paraImprimir) await gerarPng(item);
+      for (const item of paraImprimir) await gerarPng(item, configuracao);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível salvar as imagens PNG.");
     } finally {
@@ -273,20 +250,7 @@ export default function EtiquetasPage() {
 
       <section className="etiquetas-impressao">
         {paraImprimir.map(item => (
-          <article className="etiqueta" key={item.id}>
-            <header className="etiqueta-cabecalho">
-              <strong>SEICE MANAGER</strong><span>UNIDADE {item.unidade}</span>
-            </header>
-            <div className="etiqueta-corpo">
-              <img className="etiqueta-qr" src={urlQr(item.token)} alt={`QR Code de ${item.patrimonio}`} />
-              <div className="etiqueta-dados">
-                <strong className="etiqueta-nome">{nomeEquipamento(item)}</strong>
-                <b className="etiqueta-patrimonio">PATRIMÔNIO: {item.patrimonio || "NÃO INFORMADO"}</b>
-                <span>SETOR: {item.setor || "NÃO INFORMADO"}</span>
-              </div>
-            </div>
-            <footer>EQUIPE DE TECNOLOGIA • COLÉGIO SEICE</footer>
-          </article>
+          <EtiquetaVisual key={item.id} item={item} configuracao={configuracao} />
         ))}
       </section>
 
@@ -338,13 +302,13 @@ export default function EtiquetasPage() {
             font-size: 7.5pt !important;
             color: #172b43 !important;
           }
-          .etiqueta-cabecalho span { color: #8a6b00 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
+          .etiqueta-cabecalho span { color: #f2c300 !important; font-weight: 800 !important; font-size: 6.5pt !important; }
           .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 2mm !important; flex: 1 1 auto !important; min-height: 0 !important; padding: 1mm 0 !important; }
           .etiqueta-qr { display: block !important; width: 21mm !important; height: 21mm !important; flex: 0 0 21mm !important; background: #fff !important; padding: .8mm !important; object-fit: contain !important; }
           .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: flex-start !important; gap: 1mm !important; padding: 1mm 0 !important; font-size: 6pt !important; line-height: 1.1 !important; overflow-wrap: anywhere !important; color: #000 !important; }
           .etiqueta-dados > * { font-size: 6pt !important; line-height: 1.1 !important; font-weight: 400 !important; }
           .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
-          .etiqueta-dados .etiqueta-patrimonio { color: #000 !important; font-weight: 700 !important; }
+
           .etiqueta footer { flex: 0 0 auto !important; border-top: .25mm solid #cbd5df !important; padding-top: .8mm !important; color: #000 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
         }
       `}</style>
