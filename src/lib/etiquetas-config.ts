@@ -9,8 +9,8 @@ export const CAMPOS_ETIQUETA = [
 export type CampoEtiquetaId = (typeof CAMPOS_ETIQUETA)[number]["id"];
 export type ConfiguracaoEtiqueta = { campos: CampoEtiquetaId[]; rodape: string };
 export const CONFIGURACAO_ETIQUETA_PADRAO: ConfiguracaoEtiqueta = { campos: ["nome", "patrimonio", "setor"], rodape: "EQUIPE DE TECNOLOGIA • COLÉGIO SEICE" };
-export function normalizarTipoEtiqueta(tipo: string) { return tipo.trim().toLowerCase().replace(/\\s+/g, "-"); }
-export function nomeTipoEtiqueta(tipo: string) { return tipo.replace(/[-_]/g, " ").replace(/\\b\\w/g, letra => letra.toUpperCase()); }
+export function normalizarTipoEtiqueta(tipo: string) { return tipo.trim().toLowerCase().replace(/\s+/g, "-"); }
+export function nomeTipoEtiqueta(tipo: string) { return tipo.replace(/[-_]/g, " ").replace(/\b\w/g, letra => letra.toUpperCase()); }
 const NOMES_TIPOS: Record<string, string> = { chromebook: "CHROMEBOOK", notebook: "NOTEBOOK", projetor: "PROJETOR", catraca: "CATRACA", impressora: "IMPRESSORA", "access-point": "ACCESS POINT" };
 export type DadosEtiqueta = { id: string; token: string; patrimonio?: string; tipo: string; fabricante?: string; modelo?: string; unidade: "CE" | "JP"; setor?: string };
 export function normalizarConfiguracaoEtiqueta(valor: unknown): ConfiguracaoEtiqueta {
