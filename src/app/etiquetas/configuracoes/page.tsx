@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import EtiquetaVisual from "@/components/EtiquetaVisual";
-import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, normalizarTipoEtiqueta, nomeTipoEtiqueta, type ConfiguracaoEtiqueta, type CampoEtiquetaId } from "@/lib/etiquetas-config";
+import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, nomeTipoEtiqueta, type ConfiguracaoEtiqueta, type CampoEtiquetaId } from "@/lib/etiquetas-config";
 
 const EXEMPLO = {
   id: "EXEMPLO-001", token: "00000000-0000-4000-8000-000000000001",
