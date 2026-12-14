@@ -99,7 +99,8 @@ export default function EtiquetasPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [salvandoPng, setSalvandoPng] = useState(false);
-  const [configuracoesPorTipo, setConfiguracoesPorTipo] = useState<Record<string, ConfiguracaoEtiqueta>>({});\n  const [configuracaoPadrao, setConfiguracaoPadrao] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
+  const [configuracoesPorTipo, setConfiguracoesPorTipo] = useState<Record<string, ConfiguracaoEtiqueta>>({});
+  const [configuracaoPadrao, setConfiguracaoPadrao] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
 
   useEffect(() => {
     if (!unidadeCarregada) return;
@@ -166,7 +167,8 @@ export default function EtiquetasPage() {
     }
   }
 
-  const paraImprimir = itens.filter(i => selecionados.includes(i.id));\n  function obterConfiguracao(item: Etiqueta): ConfiguracaoEtiqueta { return configuracoesPorTipo[normalizarTipoEtiqueta(item.tipo)] || configuracaoPadrao; }
+  const paraImprimir = itens.filter(i => selecionados.includes(i.id));
+  function obterConfiguracao(item: Etiqueta): ConfiguracaoEtiqueta { return configuracoesPorTipo[normalizarTipoEtiqueta(item.tipo)] || configuracaoPadrao; }
 
   return (
     <main className="min-h-screen bg-[#f3f5f7] px-4 py-6 sm:px-7 sm:py-8 dark:bg-[#20262d]">
