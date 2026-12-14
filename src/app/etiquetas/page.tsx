@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useUnidade } from "@/components/UnidadeProvider";
 import EtiquetaVisual from "@/components/EtiquetaVisual";
-import { CONFIGURACAO_ETIQUETA_PADRAO, nomeCompletoEquipamento, obterCamposEtiqueta, urlQrEtiqueta, type ConfiguracaoEtiqueta, type DadosEtiqueta } from "@/lib/etiquetas-config";
+import { CONFIGURACAO_ETIQUETA_PADRAO, normalizarTipoEtiqueta, nomeCompletoEquipamento, obterCamposEtiqueta, urlQrEtiqueta, type ConfiguracaoEtiqueta, type DadosEtiqueta } from "@/lib/etiquetas-config";
 
 type Etiqueta = DadosEtiqueta & { mac: string; bloco: string; busca: string };
 
@@ -99,7 +99,7 @@ export default function EtiquetasPage() {
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [salvandoPng, setSalvandoPng] = useState(false);
-  const [configuracao, setConfiguracao] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
+  const [configuracoesPorTipo, setConfiguracoesPorTipo] = useState<Record<string, ConfiguracaoEtiqueta>>({});
 
   useEffect(() => {
     if (!unidadeCarregada) return;
@@ -128,7 +128,7 @@ export default function EtiquetasPage() {
       .then(async resposta => {
         if (!resposta.ok) return;
         const dados = await resposta.json();
-        if (ativo && dados.configuracao) setConfiguracao(dados.configuracao);
+        if (ativo) { const padrao = dados.configuracao || CONFIGURACAO_ETIQUETA_PADRAO; const mapa = Object.fromEntries(Object.entries(dados.configuracoesPorTipo || {}).map(([tipo, valor]) => [tipo, { ...padrao, campos: (valor as { campos: string[] }).campos }])); setConfiguracoesPorTipo(mapa); }
       })
       .catch(() => { /* Mantém o modelo padrão se a configuração não estiver disponível. */ });
     return () => { ativo = false; };
@@ -158,7 +158,7 @@ export default function EtiquetasPage() {
     setSalvandoPng(true);
     setErro("");
     try {
-      for (const item of paraImprimir) await gerarPng(item, configuracao);
+      for (const item of paraImprimir) await gerarPng(item, obterConfiguracao(item));
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível salvar as imagens PNG.");
     } finally {
@@ -166,7 +166,7 @@ export default function EtiquetasPage() {
     }
   }
 
-  const paraImprimir = itens.filter(i => selecionados.includes(i.id));
+  const paraImprimir = itens.filter(i => selecionados.includes(i.id));\n  function obterConfiguracao(item: Etiqueta): ConfiguracaoEtiqueta { return configuracoesPorTipo[normalizarTipoEtiqueta(item.tipo)] || CONFIGURACAO_ETIQUETA_PADRAO; }
 
   return (
     <main className="min-h-screen bg-[#f3f5f7] px-4 py-6 sm:px-7 sm:py-8 dark:bg-[#20262d]">
@@ -250,7 +250,7 @@ export default function EtiquetasPage() {
 
       <section className="etiquetas-impressao">
         {paraImprimir.map(item => (
-          <EtiquetaVisual key={item.id} item={item} configuracao={configuracao} />
+          <EtiquetaVisual key={item.id} item={item} configuracao={obterConfiguracao(item)} />
         ))}
       </section>
 
