@@ -94,8 +94,8 @@ export default function ConfiguracoesEtiquetasPage() {
                   <input type="checkbox" checked={ativo} disabled={campo.id === "nome"} onChange={e => alternarCampo(campo.id, e.target.checked)} className="h-4 w-4 accent-[#315a7d]" />
                   <div className="min-w-0 flex-1"><p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{campo.label}</p><p className="text-xs text-slate-500 dark:text-slate-400">{campo.descricao}</p></div>
                   {ativo && <div className="flex gap-1">
-                    <button type="button" aria-label={\`Mover \${campo.label} para cima\`} disabled={indice === 0} onClick={() => moverCampo(campo.id, -1)} className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-30 dark:border-[#465361] dark:text-slate-200">↑</button>
-                    <button type="button" aria-label={\`Mover \${campo.label} para baixo\`} disabled={indice === configuracao.campos.length - 1} onClick={() => moverCampo(campo.id, 1)} className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-30 dark:border-[#465361] dark:text-slate-200">↓</button>
+                    <button type="button" aria-label={`Mover ${campo.label} para cima`} disabled={indice === 0} onClick={() => moverCampo(campo.id, -1)} className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-30 dark:border-[#465361] dark:text-slate-200">↑</button>
+                    <button type="button" aria-label={`Mover ${campo.label} para baixo`} disabled={indice === configuracao.campos.length - 1} onClick={() => moverCampo(campo.id, 1)} className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-30 dark:border-[#465361] dark:text-slate-200">↓</button>
                   </div>}
                 </div>;
               })}
@@ -119,7 +119,7 @@ export default function ConfiguracoesEtiquetasPage() {
           </section>
         </div>
       </div>
-      <style jsx global>{\`
+      <style jsx global>{`
         .etiqueta { box-sizing: border-box; width: 100%; max-width: 700px; aspect-ratio: 7 / 4; padding: 1.7%; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, sans-serif; }
         .etiqueta-cabecalho { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; background: #e8edf2; padding: 1.1% 1.6%; font-size: clamp(8px, 1.1vw, 15px); color: #172b43; }
         .etiqueta-cabecalho span { color: #f2c300; font-weight: 800; }
@@ -129,7 +129,7 @@ export default function ConfiguracoesEtiquetasPage() {
         .etiqueta-dados > * { font-size: inherit; line-height: inherit; font-weight: 400; }
         .etiqueta-dados .etiqueta-nome { font-weight: 700; }
         .etiqueta footer { flex: 0 0 auto; border-top: .25mm solid #cbd5df; padding-top: .8%; color: #000; font-size: clamp(6px, .8vw, 11px); font-weight: 800; text-align: center; }
-      \`}</style>
+      `}</style>
     </main>
   );
 }

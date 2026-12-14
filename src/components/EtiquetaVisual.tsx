@@ -3,15 +3,15 @@ import type { ConfiguracaoEtiqueta, DadosEtiqueta } from "@/lib/etiquetas-config
 import { obterCamposEtiqueta, urlQrEtiqueta } from "@/lib/etiquetas-config";
 export default function EtiquetaVisual({ item, configuracao, className = "" }: { item: DadosEtiqueta; configuracao: ConfiguracaoEtiqueta; className?: string }) {
   return <>
-    <article className={\`etiqueta \${className}\`}>
+    <article className={`etiqueta ${className}`}>
       <header className="etiqueta-cabecalho"><strong>SEICE MANAGER</strong><span>UNIDADE {item.unidade}</span></header>
       <div className="etiqueta-corpo">
-        <img className="etiqueta-qr" src={urlQrEtiqueta(item.token)} alt={\`QR Code de \${item.patrimonio || item.id}\`} />
+        <img className="etiqueta-qr" src={urlQrEtiqueta(item.token)} alt={`QR Code de ${item.patrimonio || item.id}`} />
         <div className="etiqueta-dados">{obterCamposEtiqueta(item, configuracao).map((campo, indice) => <span className={indice === 0 ? "etiqueta-nome" : ""} key={campo.id}>{campo.texto}</span>)}</div>
       </div>
       <footer>{configuracao.rodape}</footer>
     </article>
-    <style jsx global>{\`
+    <style jsx global>{`
       .etiqueta { box-sizing: border-box; width: 100%; max-width: 700px; aspect-ratio: 7 / 4; padding: 1.7%; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, sans-serif; }
       .etiqueta-cabecalho { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; background: #e8edf2; padding: 1.1% 1.6%; font-size: clamp(8px, 1.1vw, 15px); color: #172b43; }
       .etiqueta-cabecalho span { color: #f2c300; font-weight: 800; }
@@ -21,6 +21,6 @@ export default function EtiquetaVisual({ item, configuracao, className = "" }: {
       .etiqueta-dados > * { font-size: inherit; line-height: inherit; font-weight: 400; }
       .etiqueta-dados .etiqueta-nome { font-weight: 700; }
       .etiqueta footer { flex: 0 0 auto; border-top: .25mm solid #cbd5df; padding-top: .8%; color: #000; font-size: clamp(6px, .8vw, 11px); font-weight: 800; text-align: center; }
-    \`}</style>
+    `}</style>
   </>;
 }
