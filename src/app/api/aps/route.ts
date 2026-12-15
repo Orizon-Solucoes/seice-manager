@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import { ehAdministrador, obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 type Unidade = "CE" | "JP";
 type APDetalhes = { bloco: string; rack: string; macAddress: string; potenciaDbm: number };
 type APRow = RowDataPacket & {
-  id: string; unidade_id: Unidade; fabricante: string | null; modelo: string | null;
+  id: string; id_sequencial: number | string; patrimonio: string | null; unidade_id: Unidade; fabricante: string | null; modelo: string | null;
   localizacao: string | null; mac_address: string | null; status: string; observacoes: string | null;
   detalhes: APDetalhes | string | null; created_at: string | Date; updated_at: string | Date;
 };
@@ -60,7 +60,8 @@ function lerDetalhes(valor: APRow["detalhes"]): APDetalhes {
 function apresentar(r: APRow) {
   const d = lerDetalhes(r.detalhes);
   return {
-    id: r.id, unidadeId: r.unidade_id, bloco: d.bloco || "", rack: d.rack || r.localizacao || "",
+    id: r.id, idInterno: Number(r.id_sequencial), patrimonio: r.patrimonio ?? "",
+    unidadeId: r.unidade_id, bloco: d.bloco || "", rack: d.rack || r.localizacao || "",
     marca: r.fabricante || "", modelo: r.modelo || "", macAddress: r.mac_address || d.macAddress || "",
     potenciaDbm: Number(d.potenciaDbm ?? 0), status: r.status,
     observacoes: r.observacoes ?? "", criadoEm: r.created_at, atualizadoEm: r.updated_at,
@@ -73,7 +74,7 @@ export async function GET(request: Request) {
     const usuario = await obterUsuarioAutenticado();
     if (!usuario || !ehAdministrador(usuario)) return erro("Somente administradores podem consultar os dados técnicos dos APs.", 403);
     const [rows] = await pool.execute<APRow[]>(
-      "SELECT id, unidade_id, fabricante, modelo, localizacao, mac_address, status, observacoes, detalhes, created_at, updated_at FROM equipamentos WHERE unidade_id = ? AND tipo = 'access-point' ORDER BY JSON_UNQUOTE(JSON_EXTRACT(detalhes, '$.bloco')), localizacao, fabricante, modelo",
+      "SELECT id, id_sequencial, patrimonio, unidade_id, fabricante, modelo, localizacao, mac_address, status, observacoes, detalhes, created_at, updated_at FROM equipamentos WHERE unidade_id = ? AND tipo = 'access-point' ORDER BY JSON_UNQUOTE(JSON_EXTRACT(detalhes, '$.bloco')), localizacao, fabricante, modelo",
       [c.unidade],
     );
     return NextResponse.json(rows.map(apresentar), { headers: { "Cache-Control": "no-store" } });
@@ -99,11 +100,36 @@ export async function POST(request: Request) {
     if (duplicados.length) return erro("Já existe um AP com esse MAC nesta unidade.", 409);
     const id = "AP-" + randomUUID();
     const detalhes = { bloco: a.bloco, rack: a.rack, potenciaDbm: a.potenciaDbm };
-    await pool.execute<ResultSetHeader>(
-      "INSERT INTO equipamentos (id, patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, mac_address, status, observacoes, detalhes, unidade_id) VALUES (?, NULL, 'access-point', ?, ?, NULL, ?, ?, ?, ?, ?, ?)",
-      [id, a.marca, a.modelo, a.rack, a.macAddress, a.status, a.observacoes, JSON.stringify(detalhes), c.unidade],
-    );
-    return NextResponse.json({ id, unidadeId: c.unidade, ...a }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    const conexao = await pool.getConnection();
+    let transacaoIniciada = false;
+    let idInterno = 0;
+    let patrimonio = "";
+    try {
+      await conexao.beginTransaction();
+      transacaoIniciada = true;
+      await conexao.execute("UPDATE sequencia_equipamentos SET ultimo_id = LAST_INSERT_ID(ultimo_id + 1) WHERE id = 1");
+      const [ids] = await conexao.execute<(RowDataPacket & { numero: number | string })[]>("SELECT LAST_INSERT_ID() AS numero");
+      idInterno = Number(ids[0]?.numero);
+      if (!Number.isSafeInteger(idInterno) || idInterno < 1) throw new Error("Não foi possível reservar o ID interno do AP.");
+      await conexao.execute("INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES ('access-point', ?, 0) ON DUPLICATE KEY UPDATE ultimo_numero = ultimo_numero", [c.unidade]);
+      await conexao.execute("UPDATE sequencias_patrimonio SET ultimo_numero = LAST_INSERT_ID(ultimo_numero + 1) WHERE tipo = 'access-point' AND unidade_id = ?", [c.unidade]);
+      const [numeros] = await conexao.execute<(RowDataPacket & { numero: number | string })[]>("SELECT LAST_INSERT_ID() AS numero");
+      const numero = Number(numeros[0]?.numero);
+      if (!Number.isSafeInteger(numero) || numero < 1) throw new Error("Não foi possível reservar o patrimônio do AP.");
+      patrimonio = "AP-" + c.unidade + "-" + String(numero).padStart(3, "0");
+      await conexao.execute<ResultSetHeader>(
+        "INSERT INTO equipamentos (id, id_sequencial, patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, mac_address, status, observacoes, detalhes, unidade_id) VALUES (?, ?, ?, 'access-point', ?, ?, NULL, ?, ?, ?, ?, ?, ?)",
+        [id, idInterno, patrimonio, a.marca, a.modelo, a.rack, a.macAddress, a.status, a.observacoes, JSON.stringify(detalhes), c.unidade],
+      );
+      await conexao.commit();
+      transacaoIniciada = false;
+    } catch (erroInterno) {
+      if (transacaoIniciada) { try { await conexao.rollback(); } catch { /* transação já encerrada */ } }
+      throw erroInterno;
+    } finally {
+      conexao.release();
+    }
+    return NextResponse.json({ id, idInterno, patrimonio, unidadeId: c.unidade, ...a }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     if ((e as { code?: string }).code === "ER_DUP_ENTRY") return erro("Já existe um AP com esse MAC nesta unidade.", 409);
     console.error("Erro ao cadastrar AP:", e);
