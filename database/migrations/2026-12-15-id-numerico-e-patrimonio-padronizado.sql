@@ -1,30 +1,26 @@
--- SEICE Manager
--- Migração compatível com TiDB: não usa AUTO_INCREMENT em ALTER TABLE.
--- Execute no banco chromebook_manager após realizar um backup completo.
+-- SEICE Manager — ETAPA 1/2: PREPARAR O BANCO
+-- Execute após o pré-check e o backup completo.
+-- Esta etapa mantém id_sequencial NULLABLE para que a versão atual da aplicação
+-- continue cadastrando equipamentos enquanto a nova versão é publicada.
+-- NÃO pule a etapa 2 após publicar o novo código.
 USE chromebook_manager;
 
--- 1) ID numérico interno independente da chave técnica equipamentos.id.
--- A chave técnica não é alterada: históricos, QR Codes e demais vínculos continuam intactos.
+-- 1) ID numérico independente da chave técnica equipamentos.id.
 ALTER TABLE equipamentos
   ADD COLUMN id_sequencial BIGINT UNSIGNED NULL
   COMMENT 'Identificador numérico interno; não substitui equipamentos.id';
 
 UPDATE equipamentos e
 JOIN (
-  SELECT
-    id,
-    ROW_NUMBER() OVER (ORDER BY created_at, id) AS numero
+  SELECT id, ROW_NUMBER() OVER (ORDER BY created_at, id) AS numero
   FROM equipamentos
 ) numerados ON numerados.id = e.id
 SET e.id_sequencial = numerados.numero
 WHERE e.id_sequencial IS NULL;
 
+-- O índice UNIQUE aceita múltiplos NULLs durante a janela de transição.
 ALTER TABLE equipamentos
   ADD UNIQUE INDEX uq_equipamentos_id_sequencial (id_sequencial);
-
-ALTER TABLE equipamentos
-  MODIFY COLUMN id_sequencial BIGINT UNSIGNED NOT NULL
-  COMMENT 'Identificador numérico interno; não substitui equipamentos.id';
 
 CREATE TABLE IF NOT EXISTS sequencia_equipamentos (
   id TINYINT UNSIGNED NOT NULL,
@@ -43,9 +39,7 @@ SET ultimo_id = GREATEST(
 )
 WHERE id = 1;
 
--- 2) Padronização do patrimônio por tipo e unidade.
--- Preserva o número já existente sempre que ele termina em dígitos.
--- Exemplos: CHROME-001 -> CHROME-CE-001; IMP-004 -> IMPRE-CE-004.
+-- 2) Padronizar patrimônios existentes sem alterar IDs técnicos, QR ou históricos.
 UPDATE equipamentos
 SET patrimonio = CONCAT(
   CASE tipo
@@ -60,18 +54,13 @@ SET patrimonio = CONCAT(
   '-',
   unidade_id,
   '-',
-  LPAD(
-    CAST(SUBSTRING_INDEX(TRIM(patrimonio), '-', -1) AS UNSIGNED),
-    3,
-    '0'
-  )
+  LPAD(CAST(SUBSTRING_INDEX(TRIM(patrimonio), '-', -1) AS UNSIGNED), 3, '0')
 )
 WHERE patrimonio IS NOT NULL
   AND TRIM(patrimonio) <> ''
   AND SUBSTRING_INDEX(TRIM(patrimonio), '-', -1) REGEXP '^[0-9]+$';
 
--- Registros sem patrimônio recebem o próximo número livre após o maior número
--- já existente para o mesmo tipo e unidade. Nenhum equipamento é recriado.
+-- Preencher patrimônios vazios após o maior número já usado por tipo/unidade.
 UPDATE equipamentos e
 JOIN (
   SELECT
@@ -101,10 +90,8 @@ JOIN (
     ) AS patrimonio_novo
   FROM equipamentos pendentes
   LEFT JOIN (
-    SELECT
-      tipo,
-      unidade_id,
-      MAX(CAST(SUBSTRING_INDEX(patrimonio, '-', -1) AS UNSIGNED)) AS max_numero
+    SELECT tipo, unidade_id,
+           MAX(CAST(SUBSTRING_INDEX(patrimonio, '-', -1) AS UNSIGNED)) AS max_numero
     FROM equipamentos
     WHERE patrimonio IS NOT NULL
       AND TRIM(patrimonio) <> ''
@@ -113,14 +100,11 @@ JOIN (
   ) maximos
     ON maximos.tipo = pendentes.tipo
    AND maximos.unidade_id = pendentes.unidade_id
-  WHERE pendentes.patrimonio IS NULL
-     OR TRIM(pendentes.patrimonio) = ''
+  WHERE pendentes.patrimonio IS NULL OR TRIM(pendentes.patrimonio) = ''
 ) novos ON novos.id = e.id
 SET e.patrimonio = novos.patrimonio_novo;
 
--- 3) Contadores independentes por tipo e unidade.
--- O contador é atualizado atomicamente pela API para evitar números repetidos
--- em cadastros simultâneos feitos por usuários diferentes.
+-- 3) Sequências independentes por tipo/unidade para a nova aplicação.
 CREATE TABLE IF NOT EXISTS sequencias_patrimonio (
   tipo VARCHAR(50) NOT NULL,
   unidade_id VARCHAR(10) NOT NULL,
@@ -139,26 +123,22 @@ GROUP BY tipo, unidade_id
 ON DUPLICATE KEY UPDATE
   ultimo_numero = GREATEST(ultimo_numero, VALUES(ultimo_numero));
 
--- Conferência final: deve retornar 232 equipamentos e nenhum patrimônio vazio
--- no conjunto de dados atual informado antes desta migração.
-SELECT
-  tipo,
-  unidade_id,
-  COUNT(*) AS total,
-  COUNT(DISTINCT id_sequencial) AS ids_numericos_unicos,
-  SUM(patrimonio IS NULL OR TRIM(patrimonio) = '') AS patrimonios_vazios
+-- Conferência da etapa 1. Linhas criadas pela versão antiga durante a transição
+-- ainda podem ter id_sequencial NULL e serão tratadas na etapa 2.
+SELECT tipo, unidade_id, COUNT(*) AS total,
+       SUM(id_sequencial IS NULL) AS ids_pendentes,
+       SUM(patrimonio IS NULL OR TRIM(patrimonio) = '') AS patrimonios_vazios
 FROM equipamentos
 GROUP BY tipo, unidade_id
 ORDER BY unidade_id, tipo;
 
 SELECT COUNT(*) AS total_equipamentos,
-       COUNT(DISTINCT id) AS ids_tecnicos_unicos,
-       COUNT(DISTINCT id_sequencial) AS ids_numericos_unicos
+       COUNT(DISTINCT id) AS ids_tecnicos_distintos,
+       SUM(qr_token IS NOT NULL) AS equipamentos_com_qr
 FROM equipamentos;
 
-SELECT
-  COUNT(*) AS total_historicos,
-  SUM(e.id IS NOT NULL) AS historicos_com_equipamento,
-  SUM(e.id IS NULL) AS historicos_orfaos
+SELECT COUNT(*) AS total_historicos,
+       SUM(e.id IS NOT NULL) AS historicos_com_equipamento,
+       SUM(e.id IS NULL) AS historicos_orfaos
 FROM historico_equipamentos h
 LEFT JOIN equipamentos e ON e.id = h.equipamento_id;
