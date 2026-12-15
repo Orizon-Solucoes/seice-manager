@@ -524,12 +524,13 @@ export async function POST(request: Request) {
     const [equipamentos] = await conexao.execute<
       (RowDataPacket & {
         id: string;
+        id_sequencial: number | string;
         status: string;
         unidade_id: string;
       })[]
     >(
       `
-        SELECT id, status, unidade_id
+        SELECT id, id_sequencial, status, unidade_id
         FROM equipamentos
         WHERE id = ?
         FOR UPDATE
@@ -591,6 +592,7 @@ export async function POST(request: Request) {
         INSERT INTO historico_equipamentos (
           id,
           equipamento_id,
+          equipamento_id_interno,
           tipo,
           categoria,
           data_ocorrencia,
@@ -602,11 +604,12 @@ export async function POST(request: Request) {
           resultado,
           status_final
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
         id,
         dados.equipamentoId,
+        Number(equipamento.id_sequencial),
         dados.tipo,
         dados.categoria || null,
         dados.data,
