@@ -196,6 +196,10 @@ export async function PATCH(
       return erroJson("Selecione um tipo de equipamento válido.", 400);
     }
 
+    if (!patrimonio && tipo === equipamento.tipo) {
+      return erroJson("O patrimônio é obrigatório. Informe um código no padrão da unidade.", 400);
+    }
+
     const statusChromebook = ["em-uso", "disponivel", "reserva", "para-descarte"];
     if (
       !STATUS.includes(status as StatusEquipamento) ||
