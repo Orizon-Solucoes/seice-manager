@@ -9,7 +9,6 @@ export const dynamic = "force-dynamic";
 
 type Linha = RowDataPacket & {
   id: string;
-  id_sequencial: number | string | null;
   qr_token: string | null;
   patrimonio: string | null;
   tipo: string;
@@ -54,7 +53,7 @@ export async function GET(request: Request) {
 
     const placeholders = unidades.map(() => "?").join(", ");
     const [rows] = await pool.execute<Linha[]>(
-      `SELECT id, id_sequencial, qr_token, patrimonio, tipo, fabricante, modelo, mac_address,
+      `SELECT id, qr_token, patrimonio, tipo, fabricante, modelo, mac_address,
               numero_serie, observacoes, unidade_id, localizacao, detalhes
        FROM equipamentos
        WHERE unidade_id IN (${placeholders})
@@ -79,8 +78,8 @@ export async function GET(request: Request) {
       }
       const detalhes = detalhesObjeto(row.detalhes);
       resultado.push({
-        id: row.id,
-        idInterno: row.id_sequencial == null ? null : Number(row.id_sequencial),
+        id: String(row.id),
+        idInterno: Number(row.id),
         token,
         patrimonio: row.patrimonio ?? "",
         tipo: row.tipo,
@@ -90,7 +89,7 @@ export async function GET(request: Request) {
         unidade: row.unidade_id,
         setor: typeof detalhes.setor === "string" ? detalhes.setor : row.localizacao ?? "",
         bloco: typeof detalhes.bloco === "string" ? detalhes.bloco : "",
-        busca: [row.id, row.id_sequencial, row.patrimonio, row.tipo, row.fabricante, row.modelo, row.mac_address,
+        busca: [row.id, row.patrimonio, row.tipo, row.fabricante, row.modelo, row.mac_address,
           row.numero_serie, row.observacoes, row.localizacao, row.unidade_id,
           ...Object.values(detalhes).map(valor => typeof valor === "string" || typeof valor === "number" ? String(valor) : "")]
           .filter(Boolean).join(" "),

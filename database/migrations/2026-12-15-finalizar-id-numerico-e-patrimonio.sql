@@ -1,47 +1,19 @@
--- SEICE Manager — ETAPA 2: converter a chave primária para BIGINT AUTO_INCREMENT
--- Pré-requisitos: backup validado e etapa 1 executada.
---
--- A tabela física passa a se chamar equipamentos_base e recebe a PK numérica.
--- A VIEW equipamentos preserva o contrato legado:
---   equipamentos.id            = UUID público (imutável)
---   equipamentos.id_sequencial = nova PK numérica
--- As APIs, URLs e QR Codes existentes continuam funcionando sem alteração.
---
--- O vínculo numérico do histórico é ativado na ETAPA 3, após publicar a API
--- que passa a preencher equipamento_id_interno nos novos registros.
+-- SEICE Manager — Etapa 2: converter equipamentos.id em PK numérica AUTO_INCREMENT.
+-- ATENÇÃO: os vínculos antigos do histórico serão limpos. Os registros de manutenção
+-- serão preservados sem equipamento_id para associação manual posterior pela aplicação.
+-- Execute após backup validado e após publicar o código compatível com IDs numéricos.
 USE chromebook_manager;
 
--- 1) Preservar os UUIDs técnicos existentes.
-ALTER TABLE equipamentos
-  ADD COLUMN uuid VARCHAR(100) NULL AFTER id;
-UPDATE equipamentos SET uuid = id WHERE uuid IS NULL;
-ALTER TABLE equipamentos
-  MODIFY COLUMN uuid VARCHAR(100) NOT NULL,
-  ADD UNIQUE INDEX uq_equipamentos_uuid (uuid);
-
--- 2) Preencher IDs sequenciais que possam ter ficado pendentes.
-UPDATE equipamentos e
-JOIN (
-  SELECT pendentes.id,
-         base.max_id + ROW_NUMBER() OVER (ORDER BY pendentes.created_at, pendentes.id) AS novo_id
-  FROM equipamentos pendentes
-  CROSS JOIN (
-    SELECT COALESCE(MAX(id_sequencial), 0) AS max_id FROM equipamentos
-  ) base
-  WHERE pendentes.id_sequencial IS NULL
-) novos ON novos.id = e.id
-SET e.id_sequencial = novos.novo_id;
-
--- 3) Preparar o histórico para o vínculo numérico, ainda opcional durante a publicação.
-ALTER TABLE historico_equipamentos
-  ADD COLUMN equipamento_id_interno BIGINT UNSIGNED NULL AFTER equipamento_id;
-
--- 4) Remover a FK textual antiga antes de trocar a PK.
+-- A FK antiga aponta para UUIDs e precisa ser removida antes da conversão.
 ALTER TABLE historico_equipamentos
   DROP FOREIGN KEY fk_historico_equipamento;
 
--- 5) Promover id_sequencial a PK AUTO_INCREMENT e remover a antiga PK textual.
--- O UUID técnico fica preservado na coluna uuid com índice UNIQUE.
+-- Preservar todos os registros, mas liberar a associação manual posterior.
+UPDATE historico_equipamentos SET equipamento_id = NULL;
+ALTER TABLE historico_equipamentos
+  MODIFY COLUMN equipamento_id BIGINT UNSIGNED NULL;
+
+-- Remover a chave textual antiga e promover o sequencial já preenchido para PK.
 ALTER TABLE equipamentos
   DROP PRIMARY KEY,
   DROP INDEX uq_equipamentos_id_sequencial,
@@ -49,63 +21,30 @@ ALTER TABLE equipamentos
   CHANGE COLUMN id_sequencial id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   ADD PRIMARY KEY (id);
 
--- 6) Renomear a tabela física e expor uma VIEW compatível com o código atual.
-RENAME TABLE equipamentos TO equipamentos_base;
+-- Recriar o relacionamento usando a nova chave numérica.
+ALTER TABLE historico_equipamentos
+  ADD CONSTRAINT fk_historico_equipamento
+    FOREIGN KEY (equipamento_id)
+    REFERENCES equipamentos (id)
+    ON UPDATE RESTRICT
+    ON DELETE RESTRICT;
 
-CREATE VIEW equipamentos AS
-SELECT
-  uuid AS id,
-  equipamentos_base.id AS id_sequencial,
-  patrimonio,
-  mac_address,
-  qr_token,
-  tipo,
-  fabricante,
-  modelo,
-  numero_serie,
-  localizacao,
-  status,
-  observacoes,
-  detalhes,
-  unidade_id,
-  created_at,
-  updated_at
-FROM equipamentos_base;
-
--- 7) Ajustar o próximo AUTO_INCREMENT acima do maior ID já existente.
-SET @proximo_id = (SELECT COALESCE(MAX(id), 0) + 1 FROM equipamentos_base);
-SET @sql_auto_increment = CONCAT('ALTER TABLE equipamentos_base AUTO_INCREMENT = ', @proximo_id);
+-- Garantir que novos IDs continuem após o maior ID existente.
+SET @proximo_id = (SELECT COALESCE(MAX(id), 0) + 1 FROM equipamentos);
+SET @sql_auto_increment = CONCAT('ALTER TABLE equipamentos AUTO_INCREMENT = ', @proximo_id);
 PREPARE stmt_auto_increment FROM @sql_auto_increment;
 EXECUTE stmt_auto_increment;
 DEALLOCATE PREPARE stmt_auto_increment;
 
--- 8) Sincronizar o contador usado pela aplicação atual.
-UPDATE sequencia_equipamentos
-SET ultimo_id = GREATEST(
-  ultimo_id,
-  (SELECT COALESCE(MAX(id_sequencial), 0) FROM equipamentos)
-)
-WHERE id = 1;
-
--- 9) Conferência: totais, UUIDs, IDs numéricos, QR Codes e patrimônios.
-SELECT
-  COUNT(*) AS total_equipamentos,
-  COUNT(DISTINCT id) AS uuids_distintos,
-  COUNT(DISTINCT id_sequencial) AS ids_numericos_distintos,
-  SUM(qr_token IS NOT NULL) AS equipamentos_com_qr,
-  COUNT(DISTINCT qr_token) AS qr_tokens_distintos,
-  SUM(patrimonio IS NULL OR TRIM(patrimonio) = '') AS patrimonios_vazios
+-- Conferência: 232 equipamentos e 21 históricos preservados, aguardando vínculo.
+SELECT COUNT(*) AS total_equipamentos,
+       COUNT(DISTINCT id) AS ids_numericos_distintos,
+       SUM(qr_token IS NOT NULL) AS equipamentos_com_qr,
+       COUNT(DISTINCT qr_token) AS qr_tokens_distintos,
+       SUM(patrimonio IS NULL OR TRIM(patrimonio) = '') AS patrimonios_vazios
 FROM equipamentos;
 
-SELECT
-  COUNT(*) AS total_historicos,
-  SUM(e.id IS NOT NULL) AS historicos_com_uuid,
-  SUM(e.id IS NULL) AS historicos_orfaos,
-  SUM(h.equipamento_id_interno IS NULL) AS historicos_aguardando_vinculo_numerico
-FROM historico_equipamentos h
-LEFT JOIN equipamentos e ON e.id = h.equipamento_id;
-
-SELECT id, uuid, patrimonio, qr_token
-FROM equipamentos_base
-ORDER BY id
-LIMIT 10;
+SELECT COUNT(*) AS total_historicos,
+       SUM(equipamento_id IS NULL) AS historicos_para_vincular,
+       SUM(equipamento_id IS NOT NULL) AS historicos_ja_vinculados
+FROM historico_equipamentos;

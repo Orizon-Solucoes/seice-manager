@@ -1,5 +1,4 @@
 
-import { randomUUID } from "node:crypto";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
@@ -50,7 +49,6 @@ type EquipamentoRow = RowDataPacket & {
   unidade_id: UnidadeId;
   created_at: string | Date;
   updated_at: string | Date;
-  id_sequencial: number | string | null;
 };
 
 type ResultadoAutenticacao =
@@ -124,16 +122,6 @@ async function obterProximoPatrimonio(tipo: TipoEquipamento, unidade: UnidadeId)
   return PREFIXOS_PATRIMONIO[tipo] + "-" + unidade + "-" + String(numero).padStart(3, "0");
 }
 
-async function obterProximoIdSequencial(conexao: PoolConnection): Promise<number> {
-  await conexao.execute("UPDATE sequencia_equipamentos SET ultimo_id = LAST_INSERT_ID(ultimo_id + 1) WHERE id = 1");
-  const [rows] = await conexao.execute<(RowDataPacket & { numero: number | string })[]>(
-    "SELECT LAST_INSERT_ID() AS numero",
-  );
-  const numero = Number(rows[0]?.numero);
-  if (!Number.isSafeInteger(numero) || numero < 1) throw new Error("Falha ao reservar o ID interno.");
-  return numero;
-}
-
 async function reservarProximoPatrimonio(conexao: PoolConnection, tipo: TipoEquipamento, unidade: UnidadeId): Promise<string> {
   await conexao.execute(
     "INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE ultimo_numero = ultimo_numero",
@@ -203,8 +191,8 @@ function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
   }
 
   return {
-    id: row.id,
-    idInterno: row.id_sequencial == null ? null : Number(row.id_sequencial),
+    id: String(row.id),
+    idInterno: Number(row.id),
     patrimonio: row.patrimonio ?? "",
     tipo: row.tipo,
     fabricante: row.fabricante ?? "",
@@ -283,7 +271,6 @@ export async function GET(request: Request) {
       `
         SELECT
           id,
-          id_sequencial,
           patrimonio,
           tipo,
           fabricante,
@@ -418,15 +405,13 @@ export async function POST(request: Request) {
       return erroJson("Use o padrão " + prefixo + "-" + unidade + "-001 para esta unidade.", 400);
     }
 
-    const id = "EQ-" + randomUUID();
     const conexao = await pool.getConnection();
     let transacaoIniciada = false;
-    let idInterno = 0;
+    let id = "";
 
     try {
       await conexao.beginTransaction();
       transacaoIniciada = true;
-      idInterno = await obterProximoIdSequencial(conexao);
 
       if (!patrimonioEditadoManualmente || !patrimonio) {
         patrimonio = await reservarProximoPatrimonio(conexao, tipo as TipoEquipamento, unidade);
@@ -445,10 +430,11 @@ export async function POST(request: Request) {
         return erroJson("Essa identificação já está em uso nesta unidade. Escolha outro número.", 409);
       }
 
-      await conexao.execute<ResultSetHeader>(
-        "INSERT INTO equipamentos (id, id_sequencial, patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, status, observacoes, detalhes, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [id, idInterno, patrimonio, tipo, fabricante, modelo, numeroSerie, localizacao, status, observacoes, JSON.stringify(detalhes), unidade],
+      const [insercao] = await conexao.execute<ResultSetHeader>(
+        "INSERT INTO equipamentos (patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, status, observacoes, detalhes, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [patrimonio, tipo, fabricante, modelo, numeroSerie, localizacao, status, observacoes, JSON.stringify(detalhes), unidade],
       );
+      id = String(insercao.insertId);
       await conexao.commit();
       transacaoIniciada = false;
     } catch (erroInterno) {
@@ -463,7 +449,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         id,
-        idInterno,
+        idInterno: Number(id),
         patrimonio: patrimonio ?? "",
         tipo,
         fabricante: fabricante ?? "",
