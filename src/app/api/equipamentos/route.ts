@@ -50,7 +50,7 @@ type EquipamentoRow = RowDataPacket & {
   unidade_id: UnidadeId;
   created_at: string | Date;
   updated_at: string | Date;
-  id_sequencial: number | string;
+  id_sequencial: number | string | null;
 };
 
 type ResultadoAutenticacao =
@@ -204,7 +204,7 @@ function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
 
   return {
     id: row.id,
-    idInterno: Number(row.id_sequencial),
+    idInterno: row.id_sequencial == null ? null : Number(row.id_sequencial),
     patrimonio: row.patrimonio ?? "",
     tipo: row.tipo,
     fabricante: row.fabricante ?? "",
