@@ -68,7 +68,7 @@ export default function CadastroPage() {
       setConsultandoPatrimonio(true);
       try {
         const resposta = await fetch(
-          `/api/equipamentos?proximoPatrimonio=1&tipo=${encodeURIComponent(tipo)}`,
+          `/api/equipamentos?proximoPatrimonio=1&tipo=${encodeURIComponent(tipo)}&unidade=${encodeURIComponent(unidadeAtiva)}`,
           { cache: "no-store", credentials: "same-origin" },
         );
         const dados = await resposta.json().catch(() => ({}));
@@ -94,6 +94,8 @@ export default function CadastroPage() {
   function alterarTipo(novoTipo: Tipo) {
     setTipo(novoTipo);
     setDetalhes({});
+    setPatrimonio("");
+    setPatrimonioEditadoManualmente(false);
   }
 
   function campoDetalhe(
@@ -141,6 +143,7 @@ export default function CadastroPage() {
         body: JSON.stringify({
           unidadeId: unidadeAtiva,
           patrimonio,
+          patrimonioEditadoManualmente,
           tipo,
           fabricante,
           modelo,
