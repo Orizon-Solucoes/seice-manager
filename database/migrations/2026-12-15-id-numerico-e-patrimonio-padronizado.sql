@@ -156,7 +156,9 @@ SELECT COUNT(*) AS total_equipamentos,
        COUNT(DISTINCT id_sequencial) AS ids_numericos_unicos
 FROM equipamentos;
 
-SELECT COUNT(*) AS total_historicos,
-       COUNT(DISTINCT h.equipamento_id) AS equipamentos_com_historico_sem_orfaos
+SELECT
+  COUNT(*) AS total_historicos,
+  SUM(e.id IS NOT NULL) AS historicos_com_equipamento,
+  SUM(e.id IS NULL) AS historicos_orfaos
 FROM historico_equipamentos h
-INNER JOIN equipamentos e ON e.id = h.equipamento_id;
+LEFT JOIN equipamentos e ON e.id = h.equipamento_id;
