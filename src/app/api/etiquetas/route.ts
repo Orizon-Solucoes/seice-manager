@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 type Linha = RowDataPacket & {
   id: string;
-  id_sequencial: number | string;
+  id_sequencial: number | string | null;
   qr_token: string | null;
   patrimonio: string | null;
   tipo: string;
@@ -80,7 +80,7 @@ export async function GET(request: Request) {
       const detalhes = detalhesObjeto(row.detalhes);
       resultado.push({
         id: row.id,
-        idInterno: Number(row.id_sequencial),
+        idInterno: row.id_sequencial == null ? null : Number(row.id_sequencial),
         token,
         patrimonio: row.patrimonio ?? "",
         tipo: row.tipo,
