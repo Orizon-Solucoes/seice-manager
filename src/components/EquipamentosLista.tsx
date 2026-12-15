@@ -451,6 +451,9 @@ export default function EquipamentosLista({
                             ? `${NOMES[item.tipo]} - ${numeroEquipamento(item)}`
                             : item.patrimonio || item.id}
                       </h2>
+                      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                        ID interno: {item.idInterno}
+                      </p>
                       {item.tipo === "chromebook" && (
                         <p className="mt-1 text-sm font-medium text-gray-700 dark:text-gray-200">
                           Número físico: {String(item.detalhes?.numeroChromebook ?? "—")}
