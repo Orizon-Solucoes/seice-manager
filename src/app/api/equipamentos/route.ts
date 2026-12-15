@@ -256,7 +256,6 @@ export async function GET(request: Request) {
       `
         SELECT
           id,
-          id_sequencial,
           patrimonio,
           tipo,
           fabricante,
