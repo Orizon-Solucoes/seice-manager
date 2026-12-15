@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import {useRouter,useSearchParams} from "next/navigation";
 import {useUnidade} from "@/components/UnidadeProvider";
 type AP={id:string;idInterno:number;patrimonio:string;unidadeId:"CE"|"JP";bloco:string;rack:string;marca:string;modelo:string;macAddress:string;potenciaDbm:number;status:string;observacoes:string};
-type Form=Omit<AP,"id"|"unidadeId">;
+type Form=Omit<AP,"id"|"idInterno"|"patrimonio"|"unidadeId">;
 const vazio:Form={bloco:"",rack:"",marca:"Ubiquiti UniFi",modelo:"",macAddress:"",potenciaDbm:22,status:"OK",observacoes:""};
 const campo="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm outline-none transition focus:border-gray-500 focus:ring-2 focus:ring-gray-500/20 dark:border-[#55555c] dark:bg-[#333338] dark:text-gray-100";
 const rotulo="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300";
