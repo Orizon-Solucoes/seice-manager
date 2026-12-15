@@ -253,6 +253,7 @@ export async function GET(request: Request) {
       `
         SELECT
           id,
+          id_sequencial,
           patrimonio,
           tipo,
           fabricante,
@@ -395,7 +396,7 @@ export async function POST(request: Request) {
 
     const id = `EQ-${randomUUID()}`;
 
-    await pool.execute<ResultSetHeader>(
+    const [resultado] = await pool.execute<ResultSetHeader>(
       `
         INSERT INTO equipamentos (
           id,
@@ -430,6 +431,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         id,
+        idInterno: resultado.insertId,
         patrimonio: patrimonio ?? "",
         tipo,
         fabricante: fabricante ?? "",
