@@ -207,6 +207,9 @@ export async function GET(request: Request) {
   const parametros = new URL(request.url).searchParams;
   const tipoParaSugestao = parametros.get("tipo");
   if (parametros.get("proximoPatrimonio") === "1") {
+    const unidadeParaSugestao = podeAlternarUnidade && unidadeValida(parametros.get("unidade"))
+      ? parametros.get("unidade") as UnidadeId
+      : unidadeDoUsuario(usuario);
     if (!TIPOS.includes(tipoParaSugestao as TipoEquipamento)) {
       return erroJson("Selecione um tipo de equipamento válido.", 400);
     }
@@ -382,7 +385,7 @@ export async function POST(request: Request) {
     }
 
     if (!patrimonio) {
-      // Gera o menor identificador livre para o tipo selecionado, consultando todas as unidades.
+      // Gera o menor patrimônio livre para o tipo e a unidade selecionados.
       patrimonio = await obterProximoPatrimonio(tipo as TipoEquipamento);
     }
 
