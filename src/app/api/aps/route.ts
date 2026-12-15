@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 type Unidade = "CE" | "JP";
 type APDetalhes = { bloco: string; rack: string; macAddress: string; potenciaDbm: number };
 type APRow = RowDataPacket & {
-  id: string; id_sequencial: number | string; patrimonio: string | null; unidade_id: Unidade; fabricante: string | null; modelo: string | null;
+  id: string; id_sequencial: number | string | null; patrimonio: string | null; unidade_id: Unidade; fabricante: string | null; modelo: string | null;
   localizacao: string | null; mac_address: string | null; status: string; observacoes: string | null;
   detalhes: APDetalhes | string | null; created_at: string | Date; updated_at: string | Date;
 };
@@ -60,7 +60,7 @@ function lerDetalhes(valor: APRow["detalhes"]): APDetalhes {
 function apresentar(r: APRow) {
   const d = lerDetalhes(r.detalhes);
   return {
-    id: r.id, idInterno: Number(r.id_sequencial), patrimonio: r.patrimonio ?? "",
+    id: r.id, idInterno: r.id_sequencial == null ? null : Number(r.id_sequencial), patrimonio: r.patrimonio ?? "",
     unidadeId: r.unidade_id, bloco: d.bloco || "", rack: d.rack || r.localizacao || "",
     marca: r.fabricante || "", modelo: r.modelo || "", macAddress: r.mac_address || d.macAddress || "",
     potenciaDbm: Number(d.potenciaDbm ?? 0), status: r.status,
