@@ -16,7 +16,7 @@ const TIPOS = [
 ] as const;
 type Tipo = (typeof TIPOS)[number]["valor"];
 type Equipamento = {
-  id: string; idInterno: number; patrimonio: string; tipo: Tipo; fabricante: string; modelo: string;
+  id: string; idInterno: number | null; patrimonio: string; tipo: Tipo; fabricante: string; modelo: string;
   numeroSerie: string; localizacao: string; status: string; observacoes: string;
   detalhes: Record<string, unknown>;
 };
@@ -197,7 +197,7 @@ export default function EditarEquipamentoPage() {
     {carregando ? <p className="rounded-2xl bg-white p-6 dark:bg-[#444449]">Carregando dados do equipamento...</p> : erro && !equipamento ? <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{erro}</div> : equipamento && <form onSubmit={salvar} className="space-y-6">
       <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7 dark:border-[#505057] dark:bg-[#444449]">
         <h2 className="text-lg font-semibold text-gray-950 dark:text-white">Identificação e localização</h2>
-        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">ID interno: <strong className="font-semibold text-gray-800 dark:text-gray-200">{equipamento.idInterno}</strong></p>
+        <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">ID interno: <strong className="font-semibold text-gray-800 dark:text-gray-200">{equipamento.idInterno ?? "Pendente"}</strong></p>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
           {tipo !== "access-point" && <div><label className={rotulo} htmlFor="patrimonio">Patrimônio / identificação</label><input id="patrimonio" className={campo} value={patrimonio} onChange={(e) => setPatrimonio(e.target.value)} /><p className="mt-1.5 text-xs leading-5 text-gray-500 dark:text-gray-400">A identificação precisa ser única nesta unidade. Você pode alterá-la, desde que o novo valor não esteja em uso.</p></div>}
           {tipo !== "access-point" && <div><label className={rotulo} htmlFor="tipo">Tipo</label><select id="tipo" className={campo} value={tipo} onChange={(e) => alterarTipo(e.target.value as Tipo)}>{TIPOS.filter((item) => item.valor !== "access-point").map((item) => <option key={item.valor} value={item.valor}>{item.nome}</option>)}</select></div>}
