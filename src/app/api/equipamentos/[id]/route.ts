@@ -1,5 +1,5 @@
 
-import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import {
@@ -33,9 +33,28 @@ const STATUS = [
 type TipoEquipamento = (typeof TIPOS)[number];
 type StatusEquipamento = (typeof STATUS)[number];
 
+const PREFIXOS_PATRIMONIO: Record<TipoEquipamento, string> = {
+  chromebook: "CHROME", notebook: "NOTE", projetor: "PROJ",
+  catraca: "CATRACA", impressora: "IMPRE", "access-point": "AP",
+};
+
+async function reservarProximoPatrimonio(conexao: PoolConnection, tipo: TipoEquipamento, unidade: string): Promise<string> {
+  await conexao.execute("INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE ultimo_numero = ultimo_numero", [tipo, unidade]);
+  await conexao.execute("UPDATE sequencias_patrimonio SET ultimo_numero = LAST_INSERT_ID(ultimo_numero + 1) WHERE tipo = ? AND unidade_id = ?", [tipo, unidade]);
+  const [rows] = await conexao.execute<(RowDataPacket & { numero: number | string })[]>("SELECT LAST_INSERT_ID() AS numero");
+  const numero = Number(rows[0]?.numero);
+  if (!Number.isSafeInteger(numero) || numero < 1) throw new Error("Não foi possível reservar o próximo patrimônio.");
+  return PREFIXOS_PATRIMONIO[tipo] + "-" + unidade + "-" + String(numero).padStart(3, "0");
+}
+
+async function atualizarSequenciaPatrimonioManual(conexao: PoolConnection, tipo: TipoEquipamento, unidade: string, numero: number): Promise<void> {
+  await conexao.execute("INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE ultimo_numero = GREATEST(ultimo_numero, VALUES(ultimo_numero))", [tipo, unidade, numero]);
+}
+
 type EquipamentoRow = RowDataPacket & {
   id: string;
   unidade_id: string;
+  tipo: string;
 };
 
 type ResultadoAutenticacao =
@@ -94,7 +113,7 @@ async function obterEquipamentoPermitido(
 ): Promise<EquipamentoRow | null> {
   const [rows] = await pool.execute<EquipamentoRow[]>(
     `
-      SELECT id, unidade_id
+      SELECT id, unidade_id, tipo
       FROM equipamentos
       WHERE id = ?
       LIMIT 1
@@ -144,16 +163,7 @@ export async function PATCH(
 
     const body = entrada as Record<string, unknown>;
 
-    const patrimonio = texto(body.patrimonio) || null;
-    if (patrimonio) {
-      const [duplicados] = await pool.execute<RowDataPacket[]>(
-        "SELECT id FROM equipamentos WHERE patrimonio = ? AND id <> ? LIMIT 1",
-        [patrimonio, id],
-      );
-      if (duplicados.length > 0) {
-        return erroJson("Já existe um equipamento com essa identificação no sistema. Escolha outro número.", 409);
-      }
-    }
+    let patrimonio = texto(body.patrimonio) || null;
     const tipo = texto(body.tipo);
     const fabricante = texto(body.fabricante) || null;
     const modelo = texto(body.modelo) || null;
@@ -186,6 +196,10 @@ export async function PATCH(
       return erroJson("Selecione um tipo de equipamento válido.", 400);
     }
 
+    if (!patrimonio && tipo === equipamento.tipo) {
+      return erroJson("O patrimônio é obrigatório. Informe um código no padrão da unidade.", 400);
+    }
+
     const statusChromebook = ["em-uso", "disponivel", "reserva", "para-descarte"];
     if (
       !STATUS.includes(status as StatusEquipamento) ||
@@ -212,59 +226,62 @@ export async function PATCH(
     }
 
     if (observacoes && observacoes.length > 60000) {
-      return erroJson(
-        "As observações ultrapassam o tamanho permitido.",
-        400,
-      );
+      return erroJson("As observações ultrapassam o tamanho permitido.", 400);
     }
 
-    // Mantém o equipamento na unidade original.
-    // Mesmo o administrador geral não altera a unidade por esta rota.
-    const [resultado] = await pool.execute<ResultSetHeader>(
-      `
-        UPDATE equipamentos
-        SET
-          patrimonio = ?,
-          tipo = ?,
-          fabricante = ?,
-          modelo = ?,
-          numero_serie = ?,
-          localizacao = ?,
-          status = ?,
-          observacoes = ?,
-          detalhes = ?
-        WHERE id = ? AND unidade_id = ?
-      `,
-      [
-        patrimonio,
-        tipo,
-        fabricante,
-        modelo,
-        numeroSerie,
-        localizacao,
-        status,
-        observacoes,
-        JSON.stringify(detalhes),
-        id,
-        equipamento.unidade_id,
-      ],
-    );
+    const prefixo = PREFIXOS_PATRIMONIO[tipo as TipoEquipamento];
+    const padraoPatrimonio = new RegExp("^" + prefixo + "-" + equipamento.unidade_id + "-[0-9]{3,}$", "i");
+    if (patrimonio && !padraoPatrimonio.test(patrimonio)) {
+      if (tipo !== equipamento.tipo) patrimonio = null;
+      else return erroJson("Use o padrão " + prefixo + "-" + equipamento.unidade_id + "-001 para o patrimônio.", 400);
+    } else if (patrimonio) {
+      patrimonio = patrimonio.toUpperCase();
+    }
 
-    if (resultado.affectedRows === 0) {
-      // Pode ser um UPDATE sem mudanças ou uma alteração concorrente.
-      const [atuais] = await pool.execute<EquipamentoRow[]>(
-        `
-          SELECT id, unidade_id
-          FROM equipamentos
-          WHERE id = ? AND unidade_id = ?
-          LIMIT 1
-        `,
-        [id, equipamento.unidade_id],
-      );
-
-      if (!atuais.length) {
-        return erroJson("Equipamento não encontrado.", 404);
+    const conexao = await pool.getConnection();
+    let transacaoIniciada = false;
+    try {
+      await conexao.beginTransaction();
+      transacaoIniciada = true;
+      if (tipo !== equipamento.tipo && !patrimonio) {
+        patrimonio = await reservarProximoPatrimonio(conexao, tipo as TipoEquipamento, equipamento.unidade_id);
+      } else if (patrimonio) {
+        const numeroManual = Number(patrimonio.split("-").pop());
+        await atualizarSequenciaPatrimonioManual(conexao, tipo as TipoEquipamento, equipamento.unidade_id, numeroManual);
       }
+      if (patrimonio) {
+        const [duplicados] = await conexao.execute<RowDataPacket[]>(
+          "SELECT id FROM equipamentos WHERE unidade_id = ? AND patrimonio = ? AND id <> ? LIMIT 1",
+          [equipamento.unidade_id, patrimonio, id],
+        );
+        if (duplicados.length > 0) {
+          await conexao.rollback();
+          transacaoIniciada = false;
+          return erroJson("Já existe um equipamento com esse patrimônio nesta unidade.", 409);
+        }
+      }
+      const [resultado] = await conexao.execute<ResultSetHeader>(
+        "UPDATE equipamentos SET patrimonio = ?, tipo = ?, fabricante = ?, modelo = ?, numero_serie = ?, localizacao = ?, status = ?, observacoes = ?, detalhes = ? WHERE id = ? AND unidade_id = ?",
+        [patrimonio, tipo, fabricante, modelo, numeroSerie, localizacao, status, observacoes, JSON.stringify(detalhes), id, equipamento.unidade_id],
+      );
+      if (resultado.affectedRows === 0) {
+        const [atuais] = await conexao.execute<EquipamentoRow[]>(
+          "SELECT id, unidade_id, tipo FROM equipamentos WHERE id = ? AND unidade_id = ? LIMIT 1",
+          [id, equipamento.unidade_id],
+        );
+        if (!atuais.length) {
+          await conexao.rollback();
+          transacaoIniciada = false;
+          return erroJson("Equipamento não encontrado.", 404);
+        }
+      }
+      await conexao.commit();
+      transacaoIniciada = false;
+    } catch (erroInterno) {
+      if (transacaoIniciada) { try { await conexao.rollback(); } catch { /* transação já encerrada */ } }
+      throw erroInterno;
+    } finally {
+      conexao.release();
     }
 
     return NextResponse.json(

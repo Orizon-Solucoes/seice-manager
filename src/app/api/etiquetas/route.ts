@@ -78,7 +78,8 @@ export async function GET(request: Request) {
       }
       const detalhes = detalhesObjeto(row.detalhes);
       resultado.push({
-        id: row.id,
+        id: String(row.id),
+        idInterno: Number(row.id),
         token,
         patrimonio: row.patrimonio ?? "",
         tipo: row.tipo,

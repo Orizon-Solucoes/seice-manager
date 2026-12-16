@@ -1,6 +1,5 @@
 
-import { randomUUID } from "node:crypto";
-import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
+import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
 import {
@@ -110,28 +109,43 @@ const PREFIXOS_PATRIMONIO: Record<TipoEquipamento, string> = {
   notebook: "NOTE",
   projetor: "PROJ",
   catraca: "CATRACA",
-  impressora: "IMP",
+  impressora: "IMPRE",
   "access-point": "AP",
 };
 
-async function obterProximoPatrimonio(tipo: TipoEquipamento): Promise<string> {
-  const prefixo = PREFIXOS_PATRIMONIO[tipo];
-  const [rows] = await pool.execute<RowDataPacket[]>(
-    "SELECT patrimonio FROM equipamentos WHERE patrimonio IS NOT NULL",
+async function obterProximoPatrimonio(tipo: TipoEquipamento, unidade: UnidadeId): Promise<string> {
+  const [rows] = await pool.execute<(RowDataPacket & { ultimo_numero: number | string })[]>(
+    "SELECT ultimo_numero FROM sequencias_patrimonio WHERE tipo = ? AND unidade_id = ? LIMIT 1",
+    [tipo, unidade],
   );
-  const usados = new Set<number>();
-
-  for (const row of rows) {
-    const correspondencia = new RegExp("^" + prefixo + "-(\\d+)$", "i").exec(
-      String(row.patrimonio ?? "").trim(),
-    );
-    if (correspondencia) usados.add(Number(correspondencia[1]));
-  }
-
-  let proximo = 1;
-  while (usados.has(proximo)) proximo++;
-  return `${prefixo}-${String(proximo).padStart(3, "0")}`;
+  const numero = Number(rows[0]?.ultimo_numero ?? 0) + 1;
+  return PREFIXOS_PATRIMONIO[tipo] + "-" + unidade + "-" + String(numero).padStart(3, "0");
 }
+
+async function reservarProximoPatrimonio(conexao: PoolConnection, tipo: TipoEquipamento, unidade: UnidadeId): Promise<string> {
+  await conexao.execute(
+    "INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE ultimo_numero = ultimo_numero",
+    [tipo, unidade],
+  );
+  await conexao.execute(
+    "UPDATE sequencias_patrimonio SET ultimo_numero = LAST_INSERT_ID(ultimo_numero + 1) WHERE tipo = ? AND unidade_id = ?",
+    [tipo, unidade],
+  );
+  const [rows] = await conexao.execute<(RowDataPacket & { numero: number | string })[]>(
+    "SELECT LAST_INSERT_ID() AS numero",
+  );
+  const numero = Number(rows[0]?.numero);
+  if (!Number.isSafeInteger(numero) || numero < 1) throw new Error("Falha ao reservar o patrimônio.");
+  return PREFIXOS_PATRIMONIO[tipo] + "-" + unidade + "-" + String(numero).padStart(3, "0");
+}
+
+async function atualizarSequenciaPatrimonioManual(conexao: PoolConnection, tipo: TipoEquipamento, unidade: UnidadeId, numero: number): Promise<void> {
+  await conexao.execute(
+    "INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE ultimo_numero = GREATEST(ultimo_numero, VALUES(ultimo_numero))",
+    [tipo, unidade, numero],
+  );
+}
+
 
 function texto(valor: unknown): string {
   return typeof valor === "string" || typeof valor === "number"
@@ -177,7 +191,8 @@ function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
   }
 
   return {
-    id: row.id,
+    id: String(row.id),
+    idInterno: Number(row.id),
     patrimonio: row.patrimonio ?? "",
     tipo: row.tipo,
     fabricante: row.fabricante ?? "",
@@ -214,7 +229,7 @@ export async function GET(request: Request) {
       return erroJson("Selecione um tipo de equipamento válido.", 400);
     }
     try {
-      const patrimonio = await obterProximoPatrimonio(tipoParaSugestao as TipoEquipamento);
+      const patrimonio = await obterProximoPatrimonio(tipoParaSugestao as TipoEquipamento, unidadeParaSugestao);
       return NextResponse.json(
         { patrimonio },
         { headers: { "Cache-Control": "no-store" } },
@@ -313,6 +328,7 @@ export async function POST(request: Request) {
     const body = entrada as Record<string, unknown>;
 
     let patrimonio = texto(body.patrimonio) || null;
+    const patrimonioEditadoManualmente = body.patrimonioEditadoManualmente === true;
     const tipo = texto(body.tipo);
     const fabricante = texto(body.fabricante) || null;
     const modelo = texto(body.modelo) || null;
@@ -383,57 +399,57 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!patrimonio) {
-      // Gera o menor patrimônio livre para o tipo e a unidade selecionados.
-      patrimonio = await obterProximoPatrimonio(tipo as TipoEquipamento);
+    const prefixo = PREFIXOS_PATRIMONIO[tipo as TipoEquipamento];
+    const padraoPatrimonio = new RegExp("^" + prefixo + "-" + unidade + "-[0-9]{3,}$", "i");
+    if (patrimonioEditadoManualmente && patrimonio && !padraoPatrimonio.test(patrimonio)) {
+      return erroJson("Use o padrão " + prefixo + "-" + unidade + "-001 para esta unidade.", 400);
     }
 
-    const [patrimonioDuplicado] = await pool.execute<RowDataPacket[]>(
-      "SELECT id FROM equipamentos WHERE patrimonio = ? LIMIT 1",
-      [patrimonio],
-    );
-    if (patrimonioDuplicado.length > 0) {
-      return erroJson("Essa identificação já está em uso no sistema. Escolha outro valor.", 409);
+    const conexao = await pool.getConnection();
+    let transacaoIniciada = false;
+    let id = "";
+
+    try {
+      await conexao.beginTransaction();
+      transacaoIniciada = true;
+
+      if (!patrimonioEditadoManualmente || !patrimonio) {
+        patrimonio = await reservarProximoPatrimonio(conexao, tipo as TipoEquipamento, unidade);
+      } else {
+        const numeroManual = Number(patrimonio.split("-").pop());
+        await atualizarSequenciaPatrimonioManual(conexao, tipo as TipoEquipamento, unidade, numeroManual);
+      }
+
+      const [patrimonioDuplicado] = await conexao.execute<RowDataPacket[]>(
+        "SELECT id FROM equipamentos WHERE unidade_id = ? AND patrimonio = ? LIMIT 1",
+        [unidade, patrimonio],
+      );
+      if (patrimonioDuplicado.length > 0) {
+        await conexao.rollback();
+        transacaoIniciada = false;
+        return erroJson("Essa identificação já está em uso nesta unidade. Escolha outro número.", 409);
+      }
+
+      const [insercao] = await conexao.execute<ResultSetHeader>(
+        "INSERT INTO equipamentos (patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, status, observacoes, detalhes, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [patrimonio, tipo, fabricante, modelo, numeroSerie, localizacao, status, observacoes, JSON.stringify(detalhes), unidade],
+      );
+      id = String(insercao.insertId);
+      await conexao.commit();
+      transacaoIniciada = false;
+    } catch (erroInterno) {
+      if (transacaoIniciada) {
+        try { await conexao.rollback(); } catch { /* transação já encerrada */ }
+      }
+      throw erroInterno;
+    } finally {
+      conexao.release();
     }
-
-    const id = `EQ-${randomUUID()}`;
-
-    const [resultado] = await pool.execute<ResultSetHeader>(
-      `
-        INSERT INTO equipamentos (
-          id,
-          patrimonio,
-          tipo,
-          fabricante,
-          modelo,
-          numero_serie,
-          localizacao,
-          status,
-          observacoes,
-          detalhes,
-          unidade_id
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `,
-      [
-        id,
-        patrimonio,
-        tipo,
-        fabricante,
-        modelo,
-        numeroSerie,
-        localizacao,
-        status,
-        observacoes,
-        JSON.stringify(detalhes),
-        unidade,
-      ],
-    );
 
     return NextResponse.json(
       {
         id,
-        idInterno: resultado.insertId,
+        idInterno: Number(id),
         patrimonio: patrimonio ?? "",
         tipo,
         fabricante: fabricante ?? "",

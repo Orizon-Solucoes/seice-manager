@@ -38,13 +38,13 @@ type UnidadeId = (typeof UNIDADES)[number];
 
 type HistoricoRow = RowDataPacket & {
   id: string;
-  equipamento_id: string;
+  equipamento_id: number | string | null;
   equipamento_patrimonio: string | null;
-  equipamento_tipo: string;
+  equipamento_tipo: string | null;
   equipamento_fabricante: string | null;
   equipamento_modelo: string | null;
   equipamento_localizacao: string | null;
-  equipamento_unidade_id: UnidadeId;
+  equipamento_unidade_id: UnidadeId | null;
   tipo: string;
   categoria: string | null;
   data_ocorrencia: string | Date;
@@ -335,7 +335,7 @@ export async function GET(request: Request) {
       if (!podeAcessarUnidade(usuario, unidadeSolicitada)) {
         return erroJson("Você não tem permissão para acessar outra unidade.", 403);
       }
-      condicoes.push("e.unidade_id = ?");
+      condicoes.push("(e.unidade_id = ? OR e.unidade_id IS NULL)");
       parametros.push(unidadeSolicitada);
     } else if (usuario.unidade_id === "AMBOS" || administrador) {
       // Sem unidade explícita, usuários com acesso duplo consultam ambas.
@@ -343,7 +343,7 @@ export async function GET(request: Request) {
       if (!unidadeValida(usuario.unidade_id)) {
         return erroJson("Usuário sem unidade válida configurada.", 403);
       }
-      condicoes.push("e.unidade_id = ?");
+      condicoes.push("(e.unidade_id = ? OR e.unidade_id IS NULL)");
       parametros.push(usuario.unidade_id);
     }
 
@@ -384,7 +384,7 @@ export async function GET(request: Request) {
           h.status_final,
           h.created_at
         FROM historico_equipamentos h
-        INNER JOIN equipamentos e ON e.id = h.equipamento_id
+        LEFT JOIN equipamentos e ON e.id = h.equipamento_id
         ${where}
         ORDER BY h.data_ocorrencia DESC, h.created_at DESC
       `,
@@ -424,8 +424,6 @@ export async function GET(request: Request) {
           FROM historico_equipamento_anexos a
           INNER JOIN historico_equipamentos h
             ON h.id = a.historico_id
-          INNER JOIN equipamentos e
-            ON e.id = h.equipamento_id
           WHERE a.historico_id IN (${placeholders})
           ORDER BY a.id
         `,
@@ -453,7 +451,7 @@ export async function GET(request: Request) {
         unidadeId: row.equipamento_unidade_id,
         equipamento: {
           patrimonio: row.equipamento_patrimonio ?? "",
-          tipo: row.equipamento_tipo,
+          tipo: row.equipamento_tipo ?? "",
           fabricante: row.equipamento_fabricante ?? "",
           modelo: row.equipamento_modelo ?? "",
           localizacao: row.equipamento_localizacao ?? "",
@@ -736,9 +734,9 @@ export async function PUT(request: Request) {
       (
         RowDataPacket & {
           id: string;
-          equipamento_id: string;
+          equipamento_id: number | string | null;
           tipo_atual: string;
-          unidade_id: string;
+          unidade_id: string | null;
         }
       )[]
     >(
@@ -749,7 +747,7 @@ export async function PUT(request: Request) {
           h.tipo AS tipo_atual,
           e.unidade_id
         FROM historico_equipamentos h
-        INNER JOIN equipamentos e ON e.id = h.equipamento_id
+        LEFT JOIN equipamentos e ON e.id = h.equipamento_id
         WHERE h.id = ?
         FOR UPDATE
       `,
@@ -764,7 +762,7 @@ export async function PUT(request: Request) {
       return erroJson("Registro não encontrado.", 404);
     }
 
-    if (!podeAcessarUnidade(usuario, existente.unidade_id)) {
+    if (existente.unidade_id && !podeAcessarUnidade(usuario, existente.unidade_id)) {
       await conexao.rollback();
       transacaoIniciada = false;
 
@@ -780,16 +778,6 @@ export async function PUT(request: Request) {
       await conexao.rollback();
       transacaoIniciada = false;
       return erroJson("Não é permitido transformar um envio ou retorno em outro tipo de registro. Preserve a movimentação original e registre um novo evento.");
-    }
-
-    if (existente.equipamento_id !== dados.equipamentoId) {
-      await conexao.rollback();
-      transacaoIniciada = false;
-
-      return erroJson(
-        "Não é permitido transferir um registro para outro equipamento.",
-        400,
-      );
     }
 
     const [equipamentos] = await conexao.execute<
@@ -808,7 +796,8 @@ export async function PUT(request: Request) {
 
     if (
       !equipamento ||
-      equipamento.unidade_id !== existente.unidade_id
+      !podeAcessarUnidade(usuario, equipamento.unidade_id) ||
+      (existente.unidade_id !== null && equipamento.unidade_id !== existente.unidade_id)
     ) {
       await conexao.rollback();
       transacaoIniciada = false;
@@ -820,6 +809,7 @@ export async function PUT(request: Request) {
       `
         UPDATE historico_equipamentos
         SET
+          equipamento_id = ?,
           tipo = ?,
           categoria = ?,
           data_ocorrencia = ?,
@@ -833,6 +823,7 @@ export async function PUT(request: Request) {
         WHERE id = ?
       `,
       [
+        Number(dados.equipamentoId),
         dados.tipo,
         dados.categoria || null,
         dados.data,

@@ -6,6 +6,7 @@ import { analisarAnexo } from "@/lib/anexos";
 import {
   obterUsuarioAutenticado,
   podeAcessarUnidade,
+  ehAdministrador,
 } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -15,7 +16,7 @@ type AnexoRow = RowDataPacket & {
   nome_arquivo: string;
   tipo_mime: string | null;
   conteudo_base64: string;
-  unidade_id: string;
+  unidade_id: string | null;
 };
 
 export async function GET(
@@ -50,7 +51,7 @@ export async function GET(
        FROM historico_equipamento_anexos a
        INNER JOIN historico_equipamentos h
          ON h.id = a.historico_id
-       INNER JOIN equipamentos e
+       LEFT JOIN equipamentos e
          ON e.id = h.equipamento_id
        WHERE a.id = ?
        LIMIT 1`,
@@ -69,7 +70,7 @@ export async function GET(
 
     // O administrador geral pode acessar as duas unidades.
     // Os demais usuários só acessam anexos da própria unidade.
-    if (!podeAcessarUnidade(usuario, anexo.unidade_id)) {
+    if (anexo.unidade_id ? !podeAcessarUnidade(usuario, anexo.unidade_id) : !ehAdministrador(usuario)) {
       return NextResponse.json({ erro: "Anexo não encontrado." }, { status: 404 });
     }
 

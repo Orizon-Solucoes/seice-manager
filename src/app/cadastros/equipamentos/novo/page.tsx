@@ -68,7 +68,7 @@ export default function CadastroPage() {
       setConsultandoPatrimonio(true);
       try {
         const resposta = await fetch(
-          `/api/equipamentos?proximoPatrimonio=1&tipo=${encodeURIComponent(tipo)}`,
+          `/api/equipamentos?proximoPatrimonio=1&tipo=${encodeURIComponent(tipo)}&unidade=${encodeURIComponent(unidadeAtiva)}`,
           { cache: "no-store", credentials: "same-origin" },
         );
         const dados = await resposta.json().catch(() => ({}));
@@ -94,6 +94,8 @@ export default function CadastroPage() {
   function alterarTipo(novoTipo: Tipo) {
     setTipo(novoTipo);
     setDetalhes({});
+    setPatrimonio("");
+    setPatrimonioEditadoManualmente(false);
   }
 
   function campoDetalhe(
@@ -141,6 +143,7 @@ export default function CadastroPage() {
         body: JSON.stringify({
           unidadeId: unidadeAtiva,
           patrimonio,
+          patrimonioEditadoManualmente,
           tipo,
           fabricante,
           modelo,
@@ -263,7 +266,7 @@ export default function CadastroPage() {
                     setPatrimonioEditadoManualmente(true);
                     setPatrimonio(event.target.value);
                   }}
-                  placeholder={tipo === "chromebook" ? "CHROME-001" : tipo === "notebook" ? "NOTE-001" : tipo === "projetor" ? "PROJ-001" : tipo === "catraca" ? "CATRACA-001" : "IMP-001"}
+                  placeholder={`${tipo === "chromebook" ? "CHROME" : tipo === "notebook" ? "NOTE" : tipo === "projetor" ? "PROJ" : tipo === "catraca" ? "CATRACA" : tipo === "impressora" ? "IMPRE" : "AP"}-${unidadeAtiva}-001`}
                 />
                 {consultandoPatrimonio && (
                   <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
@@ -271,7 +274,7 @@ export default function CadastroPage() {
                   </p>
                 )}
                 <p className="mt-1.5 text-xs leading-5 text-gray-500 dark:text-gray-400">
-                  Identificação sugerida pelo sistema conforme o tipo selecionado (ex.: CHROME-001 para Chromebook e NOTE-001 para notebook). A consulta considera todas as unidades e usa o menor número livre, sem limite máximo. Você pode editar o valor manualmente, desde que ele seja único.
+                  Identificação sugerida pelo sistema no padrão SIGLA-UNIDADE-NÚMERO (ex.: CHROME-CE-001). A numeração é independente por tipo e unidade. Você pode informar outro número, desde que mantenha o padrão e não esteja em uso nesta unidade.
                 </p>
               </div>
 
