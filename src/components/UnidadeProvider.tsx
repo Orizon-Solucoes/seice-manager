@@ -45,14 +45,21 @@ export function UnidadeProvider({
     : "CE";
 
   const [unidadeAtiva, definirUnidade] = useState<UnidadeId>(unidadeDoUsuario);
+  const [unidadeCarregada, setUnidadeCarregada] = useState(!podeAlternar);
 
   useEffect(() => {
     if (!podeAlternar) return;
     try {
       const salva = window.localStorage.getItem(CHAVE_UNIDADE);
-      if (unidadeValida(salva)) definirUnidade(salva);
+      if (unidadeValida(salva)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        definirUnidade(salva);
+      }
     } catch {
       // A seleção padrão continua disponível sem persistência local.
+    } finally {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setUnidadeCarregada(true);
     }
   }, [podeAlternar]);
 
@@ -72,7 +79,7 @@ export function UnidadeProvider({
       setUnidadeAtiva,
       administradorGeral: geral,
       podeAlternarUnidade: podeAlternar,
-      unidadeCarregada: true,
+      unidadeCarregada,
       usuario: usuarioInicial,
     }}>
       {children}
