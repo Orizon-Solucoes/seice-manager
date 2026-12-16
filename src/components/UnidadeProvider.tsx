@@ -1,14 +1,17 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 
 export type UnidadeId = "CE" | "JP";
+
+export type UsuarioResumo = {
+  id: string;
+  nome: string;
+  usuario: string;
+  perfil: string;
+  unidade_id: string | null;
+  administradorGeral?: boolean;
+};
 
 type UnidadeContexto = {
   unidadeAtiva: UnidadeId;
@@ -16,10 +19,10 @@ type UnidadeContexto = {
   administradorGeral: boolean;
   podeAlternarUnidade: boolean;
   unidadeCarregada: boolean;
+  usuario: UsuarioResumo;
 };
 
 const CHAVE_UNIDADE = "chromebook-manager-unidade-ativa";
-
 const UnidadeContext = createContext<UnidadeContexto | null>(null);
 
 function unidadeValida(valor: unknown): valor is UnidadeId {
@@ -28,96 +31,48 @@ function unidadeValida(valor: unknown): valor is UnidadeId {
 
 export function UnidadeProvider({
   children,
+  usuarioInicial,
 }: {
   children: React.ReactNode;
+  usuarioInicial: UsuarioResumo;
 }) {
-  const [unidadeAtiva, definirUnidade] = useState<UnidadeId>("CE");
-  const [administradorGeral, setAdministradorGeral] = useState(false);
-  const [podeAlternarUnidade, setPodeAlternarUnidade] = useState(false);
-  const [unidadeCarregada, setUnidadeCarregada] = useState(false);
+  const geral =
+    usuarioInicial.perfil === "admin" ||
+    usuarioInicial.administradorGeral === true;
+  const podeAlternar = geral || usuarioInicial.unidade_id === "AMBOS";
+  const unidadeDoUsuario: UnidadeId = unidadeValida(usuarioInicial.unidade_id)
+    ? usuarioInicial.unidade_id
+    : "CE";
 
-  useEffect(() => {
-    let cancelado = false;
-
-    async function carregarUnidade() {
-      try {
-        const resposta = await fetch("/api/auth/me", {
-          method: "GET",
-          credentials: "same-origin",
-          cache: "no-store",
-        });
-
-        if (!resposta.ok) return;
-
-        const dados = await resposta.json();
-        const usuario = dados.usuario;
-
-        if (!usuario || cancelado) return;
-
-        const geral =
-          usuario.perfil === "admin" || usuario.administradorGeral === true;
-
-        setAdministradorGeral(geral);
-        const podeAlternar = geral || usuario.unidade_id === "AMBOS";
-        setPodeAlternarUnidade(podeAlternar);
-        const unidadeDoUsuario: UnidadeId = unidadeValida(usuario.unidade_id) ? usuario.unidade_id : "CE";
-        if (podeAlternar) {
-          let unidadeSalva: string | null = null;
-
-          try {
-            unidadeSalva = localStorage.getItem(CHAVE_UNIDADE);
-          } catch {
-            // O sistema continua funcionando sem persistência local.
-          }
-
-          definirUnidade(
-            unidadeValida(unidadeSalva) ? unidadeSalva : unidadeDoUsuario,
-          );
-        } else {
-          definirUnidade(unidadeDoUsuario);
-        }
-      } catch (erro) {
-        console.error("Erro ao carregar a unidade ativa:", erro);
-      } finally {
-        if (!cancelado) setUnidadeCarregada(true);
-      }
+  const [unidadeAtiva, definirUnidade] = useState<UnidadeId>(() => {
+    if (!podeAlternar || typeof window === "undefined") return unidadeDoUsuario;
+    try {
+      const salva = window.localStorage.getItem(CHAVE_UNIDADE);
+      return unidadeValida(salva) ? salva : unidadeDoUsuario;
+    } catch {
+      return unidadeDoUsuario;
     }
+  });
 
-    void carregarUnidade();
-
-    return () => {
-      cancelado = true;
-    };
-  }, []);
-
-  const setUnidadeAtiva = useCallback(
-    (unidade: UnidadeId) => {
-      if (!unidadeValida(unidade)) return;
-
-      // Só administradores ou usuários com acesso aos dois colégios podem alternar.
-      if (!podeAlternarUnidade) return;
-
-      definirUnidade(unidade);
-
-      try {
-        localStorage.setItem(CHAVE_UNIDADE, unidade);
-      } catch {
-        // A seleção continua ativa até a página ser fechada.
-      }
-    },
-    [podeAlternarUnidade],
-  );
+  const setUnidadeAtiva = useCallback((unidade: UnidadeId) => {
+    if (!unidadeValida(unidade) || !podeAlternar) return;
+    definirUnidade(unidade);
+    try {
+      window.localStorage.setItem(CHAVE_UNIDADE, unidade);
+    } catch {
+      // A seleção permanece ativa até a página ser fechada.
+    }
+  }, [podeAlternar]);
 
   return (
-    <UnidadeContext.Provider
-      value={{
-        unidadeAtiva,
-        setUnidadeAtiva,
-        administradorGeral,
-        podeAlternarUnidade,
-        unidadeCarregada,
-      }}
-    >
+    <UnidadeContext.Provider value={{
+      unidadeAtiva,
+      setUnidadeAtiva,
+      administradorGeral: geral,
+      podeAlternarUnidade: podeAlternar,
+      unidadeCarregada: true,
+      usuario: usuarioInicial,
+    }}>
       {children}
     </UnidadeContext.Provider>
   );
@@ -125,12 +80,8 @@ export function UnidadeProvider({
 
 export function useUnidade() {
   const contexto = useContext(UnidadeContext);
-
   if (!contexto) {
-    throw new Error(
-      "useUnidade precisa ser usado dentro de UnidadeProvider.",
-    );
+    throw new Error("useUnidade precisa ser usado dentro de UnidadeProvider.");
   }
-
   return contexto;
 }
