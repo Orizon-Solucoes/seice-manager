@@ -64,8 +64,10 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     void verificar();
     return () => { cancelado = true; };
   // A verificação inicial não deve repetir em cada mudança de rota.
+  // Revalida ao sair de uma página pública para a área autenticada,
+  // mas não repete a consulta ao navegar entre páginas internas.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [paginaPublica]);
 
   useEffect(() => {
     if (paginaPublica || estado !== "autenticado" || !usuario) return;
