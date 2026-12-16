@@ -473,7 +473,7 @@ export default function Home() {
                         </p>
                       </div>
                       <strong className="whitespace-nowrap text-sm font-bold text-gray-900 dark:text-gray-100">
-                        {moeda(item.total)}
+                        {moeda(item.total ?? 0)}
                       </strong>
                     </div>
                   ))}
