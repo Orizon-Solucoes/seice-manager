@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,27 +12,11 @@ type ItemLink = { href: string; label: string; icon: string; active: boolean };
 export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { unidadeAtiva, setUnidadeAtiva, podeAlternarUnidade, unidadeCarregada } = useUnidade();
-  const [nome, setNome] = useState("Usuário");
-  const [perfil, setPerfil] = useState("usuario");
+  const { unidadeAtiva, setUnidadeAtiva, podeAlternarUnidade, unidadeCarregada, usuario } = useUnidade();
+  const [nome] = useState(usuario.nome || "Usuário");
+  const [perfil] = useState(usuario.perfil || "usuario");
   const [saindo, setSaindo] = useState(false);
   const [erro, setErro] = useState("");
-
-  useEffect(() => {
-    let cancelado = false;
-    async function carregarUsuario() {
-      try {
-        const resposta = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
-        if (!resposta.ok) return;
-        const dados = await resposta.json();
-        if (cancelado) return;
-        if (dados.usuario?.nome) setNome(dados.usuario.nome);
-        if (dados.usuario?.perfil) setPerfil(dados.usuario.perfil);
-      } catch { /* A sessão é verificada pelo AuthGuard. */ }
-    }
-    void carregarUsuario();
-    return () => { cancelado = true; };
-  }, []);
 
   const podeGerenciarUsuarios = perfil === "admin";
   const grupos: { titulo: string; links: ItemLink[] }[] = [
