@@ -33,9 +33,11 @@ export async function GET(request: Request) {
 
     const unidadePadrao: Unidade =
       usuario.unidade_id === "JP" ? "JP" : "CE";
-    const unidade = solicitada && podeAcessarUnidade(usuario, solicitada)
-      ? solicitada
-      : unidadePadrao;
+    if (solicitada && !podeAcessarUnidade(usuario, solicitada)) {
+      return erroJson("Você não tem permissão para acessar esta unidade.", 403);
+    }
+
+    const unidade = solicitada || unidadePadrao;
 
     if (!podeAcessarUnidade(usuario, unidade)) {
       return erroJson("Você não tem permissão para acessar esta unidade.", 403);
@@ -129,7 +131,7 @@ export async function GET(request: Request) {
         },
         tipo: row.tipo === "ocorrencia" ? "manutencao" : row.tipo,
         data: row.data_ocorrencia instanceof Date
-          ? row.data_ocorrencia.toISOString().slice(0, 10)
+          ? `${row.data_ocorrencia.getFullYear()}-${String(row.data_ocorrencia.getMonth() + 1).padStart(2, "0")}-${String(row.data_ocorrencia.getDate()).padStart(2, "0")}`
           : String(row.data_ocorrencia).slice(0, 10),
         descricao: row.descricao,
         custo: Number(row.custo ?? 0),
