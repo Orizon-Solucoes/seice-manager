@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 export type UnidadeId = "CE" | "JP";
 
@@ -44,15 +44,17 @@ export function UnidadeProvider({
     ? usuarioInicial.unidade_id
     : "CE";
 
-  const [unidadeAtiva, definirUnidade] = useState<UnidadeId>(() => {
-    if (!podeAlternar || typeof window === "undefined") return unidadeDoUsuario;
+  const [unidadeAtiva, definirUnidade] = useState<UnidadeId>(unidadeDoUsuario);
+
+  useEffect(() => {
+    if (!podeAlternar) return;
     try {
       const salva = window.localStorage.getItem(CHAVE_UNIDADE);
-      return unidadeValida(salva) ? salva : unidadeDoUsuario;
+      if (unidadeValida(salva)) definirUnidade(salva);
     } catch {
-      return unidadeDoUsuario;
+      // A seleção padrão continua disponível sem persistência local.
     }
-  });
+  }, [podeAlternar]);
 
   const setUnidadeAtiva = useCallback((unidade: UnidadeId) => {
     if (!unidadeValida(unidade) || !podeAlternar) return;
