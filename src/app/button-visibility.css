@@ -46,3 +46,25 @@ main a[class*="border"][class*="px-"]:focus-visible {
   outline: 2px solid var(--brand) !important;
   outline-offset: 2px;
 }
+
+/* Botões neutros legados: evita texto claro sobre fundo claro (e vice-versa). */
+main button[class*="bg-white"],
+main button[class*="bg-gray-50"], main button[class*="bg-gray-100"],
+main button[class*="bg-gray-200"], main button[class*="bg-gray-300"],
+main button[class*="bg-slate-50"], main button[class*="bg-slate-100"],
+main button[class*="bg-slate-200"], main button[class*="bg-zinc-50"],
+main button[class*="bg-zinc-100"], main button[class*="bg-zinc-200"] {
+  background: var(--surface-muted) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+main button[class*="bg-white"]:hover,
+main button[class*="bg-gray-50"]:hover, main button[class*="bg-gray-100"]:hover,
+main button[class*="bg-gray-200"]:hover, main button[class*="bg-gray-300"]:hover,
+main button[class*="bg-slate-50"]:hover, main button[class*="bg-slate-100"]:hover,
+main button[class*="bg-slate-200"]:hover, main button[class*="bg-zinc-50"]:hover,
+main button[class*="bg-zinc-100"]:hover, main button[class*="bg-zinc-200"]:hover {
+  background: var(--brand-soft) !important;
+  color: var(--brand) !important;
+  border-color: var(--brand) !important;
+}
