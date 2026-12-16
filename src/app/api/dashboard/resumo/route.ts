@@ -84,7 +84,7 @@ export async function GET(request: Request) {
         recentesRows,
       ] = await Promise.all([
         pool.execute<(RowDataPacket & { total: number | string | null })[]>(
-          "SELECT COALESCE(SUM(h.custo), 0) AS total FROM historico_equipamentos h INNER JOIN equipamentos e ON e.id = h.equipamento_id WHERE e.unidade_id = ? AND h.tipo = 'retorno-de-reparo'",
+          "SELECT COALESCE(SUM(h.custo), 0) AS total FROM historico_equipamentos h LEFT JOIN equipamentos e ON e.id = h.equipamento_id WHERE (e.unidade_id = ? OR e.unidade_id IS NULL) AND h.tipo = 'retorno-de-reparo'",
           [unidade],
         ),
         pool.execute<(RowDataPacket & { id: string | number; nome: string | null; tipo: string; fabricante: string | null; modelo: string | null; total: number | string; reparos: number | string })[]>(
@@ -96,7 +96,7 @@ export async function GET(request: Request) {
           [unidade],
         ),
         pool.execute<(RowDataPacket & { id: string; equipamento_id: number | string; patrimonio: string | null; equipamento_tipo: string | null; fabricante: string | null; modelo: string | null; localizacao: string | null; tipo: string; data_ocorrencia: string | Date; descricao: string; custo: number | string; destino_reparo: string | null; resultado: string | null })[]>(
-          "SELECT h.id, h.equipamento_id, e.patrimonio, e.tipo AS equipamento_tipo, e.fabricante, e.modelo, e.localizacao, h.tipo, h.data_ocorrencia, h.descricao, h.custo, h.destino_reparo, h.resultado FROM historico_equipamentos h INNER JOIN equipamentos e ON e.id = h.equipamento_id WHERE e.unidade_id = ? ORDER BY h.data_ocorrencia DESC, h.created_at DESC LIMIT 5",
+          "SELECT h.id, h.equipamento_id, e.patrimonio, e.tipo AS equipamento_tipo, e.fabricante, e.modelo, e.localizacao, h.tipo, h.data_ocorrencia, h.descricao, h.custo, h.destino_reparo, h.resultado FROM historico_equipamentos h LEFT JOIN equipamentos e ON e.id = h.equipamento_id WHERE (e.unidade_id = ? OR e.unidade_id IS NULL) ORDER BY h.data_ocorrencia DESC, h.created_at DESC LIMIT 5",
           [unidade],
         ),
       ]);
