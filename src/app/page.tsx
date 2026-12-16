@@ -1,20 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useUnidade } from "@/components/UnidadeProvider";
 
-type Equipamento = {
+type ItemResumo = {
   id: string;
-  patrimonio: string;
+  nome: string;
   tipo: string;
-  fabricante: string;
   modelo: string;
-  localizacao: string;
-  status: string;
+  total?: number;
+  reparos?: number;
+  manutencoes?: number;
 };
 
-type Registro = {
+type AtividadeRecente = {
   id: string;
   equipamentoId: string;
   equipamento: {
@@ -30,6 +30,17 @@ type Registro = {
   custo: number;
   destinoReparo: string;
   resultado: string;
+};
+
+type ResumoDashboard = {
+  totalEquipamentos: number;
+  emUso: number;
+  emReparo: number;
+  porTipo: { tipo: string; quantidade: number }[];
+  custoReparos: number;
+  maioresGastos: ItemResumo[];
+  maisManutencoes: ItemResumo[];
+  atividadesRecentes: AtividadeRecente[];
 };
 
 const TIPOS: Record<string, string> = {
@@ -77,8 +88,16 @@ function moeda(valor: number) {
 export default function Home() {
   const { unidadeAtiva, unidadeCarregada } = useUnidade();
 
-  const [equipamentos, setEquipamentos] = useState<Equipamento[]>([]);
-  const [historico, setHistorico] = useState<Registro[]>([]);
+  const [resumo, setResumo] = useState<ResumoDashboard>({
+    totalEquipamentos: 0,
+    emUso: 0,
+    emReparo: 0,
+    porTipo: [],
+    custoReparos: 0,
+    maioresGastos: [],
+    maisManutencoes: [],
+    atividadesRecentes: [],
+  });
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
 
@@ -86,176 +105,45 @@ export default function Home() {
     if (!unidadeCarregada) return;
 
     let ativo = true;
-
     async function carregarDashboard() {
       setCarregando(true);
       setErro("");
-      setEquipamentos([]);
-      setHistorico([]);
-
       try {
-        const unidade = encodeURIComponent(unidadeAtiva);
-
-        const [respostaEquipamentos, respostaHistorico] = await Promise.all([
-          fetch(`/api/equipamentos?unidade=${unidade}`, {
-            cache: "no-store",
-            credentials: "same-origin",
-          }),
-          fetch(`/api/historico-equipamentos?unidade=${unidade}`, {
-            cache: "no-store",
-            credentials: "same-origin",
-          }),
-        ]);
-
-        const [dadosEquipamentos, dadosHistorico] = await Promise.all([
-          respostaEquipamentos.json().catch(() => []),
-          respostaHistorico.json().catch(() => []),
-        ]);
-
-        if (!respostaEquipamentos.ok) {
-          throw new Error(dadosEquipamentos.erro || "Falha ao consultar equipamentos.");
+        const resposta = await fetch(
+          `/api/dashboard/resumo?unidade=${encodeURIComponent(unidadeAtiva)}`,
+          { cache: "no-store", credentials: "same-origin" },
+        );
+        const dados = await resposta.json().catch(() => ({}));
+        if (!resposta.ok) {
+          throw new Error(dados.erro || "Falha ao consultar o resumo do dashboard.");
         }
-        if (!respostaHistorico.ok) {
-          throw new Error(dadosHistorico.erro || "Falha ao consultar histórico.");
-        }
-        if (!ativo) return;
-
-        setEquipamentos(Array.isArray(dadosEquipamentos) ? dadosEquipamentos : []);
-        setHistorico(Array.isArray(dadosHistorico) ? dadosHistorico : []);
-
+        if (ativo) setResumo(dados as ResumoDashboard);
       } catch (e: unknown) {
-        if (ativo) {
-          setErro(
-            e instanceof Error
-              ? e.message
-              : "Não foi possível carregar o dashboard.",
-          );
-        }
+        if (ativo) setErro(e instanceof Error ? e.message : "Não foi possível carregar o dashboard.");
       } finally {
         if (ativo) setCarregando(false);
       }
     }
-
     void carregarDashboard();
-
-    return () => {
-      ativo = false;
-    };
+    return () => { ativo = false; };
   }, [unidadeAtiva, unidadeCarregada]);
 
-  const porTipo = useMemo(
-    () =>
-      Object.keys(TIPOS).map((tipo) => ({
-        tipo,
-        nome: TIPOS[tipo],
-        quantidade: equipamentos.filter(
-          (item) => item.tipo === tipo,
-        ).length,
-      })),
-    [equipamentos],
-  );
-
-  const emReparo = equipamentos.filter(
-    (item) => item.status === "em-reparo",
-  ).length;
-
-  const emUso = equipamentos.filter(
-    (item) => item.status === "em-uso",
-  ).length;
-
-  const custoReparos = historico
-    .filter((item) => item.tipo === "retorno-de-reparo")
-    .reduce(
-      (total, item) => total + (Number(item.custo) || 0),
-      0,
-    );
-
-  const maioresGastos = useMemo(() => {
-    const mapa = new Map<
-      string,
-      {
-        id: string;
-        nome: string;
-        tipo: string;
-        modelo: string;
-        total: number;
-        reparos: number;
-      }
-    >();
-
-    historico
-      .filter(
-        (item) =>
-          item.tipo === "retorno-de-reparo" && (Number(item.custo) || 0) > 0,
-      )
-      .forEach((item) => {
-        const atual = mapa.get(item.equipamentoId) || {
-          id: item.equipamentoId,
-          nome:
-            item.equipamento.patrimonio ||
-            item.equipamentoId,
-          tipo:
-            TIPOS[item.equipamento.tipo] ||
-            item.equipamento.tipo,
-          modelo: [
-            item.equipamento.fabricante,
-            item.equipamento.modelo,
-          ]
-            .filter(Boolean)
-            .join(" "),
-          total: 0,
-          reparos: 0,
-        };
-
-        atual.total += Number(item.custo) || 0;
-        atual.reparos += 1;
-
-        mapa.set(item.equipamentoId, atual);
-      });
-
-    return Array.from(mapa.values())
-      .sort((a, b) => b.total - a.total)
-      .slice(0, 5);
-  }, [historico]);
-
-  const maisManutencoes = useMemo(() => {
-    const mapa = new Map<
-      string,
-      {
-        id: string;
-        nome: string;
-        tipo: string;
-        modelo: string;
-        manutencoes: number;
-      }
-    >();
-
-    historico
-      .filter((item) => item.tipo === "manutencao")
-      .forEach((item) => {
-        const atual = mapa.get(item.equipamentoId) || {
-          id: item.equipamentoId,
-          nome: item.equipamento.patrimonio || item.equipamentoId,
-          tipo: TIPOS[item.equipamento.tipo] || item.equipamento.tipo,
-          modelo: [item.equipamento.fabricante, item.equipamento.modelo]
-            .filter(Boolean)
-            .join(" "),
-          manutencoes: 0,
-        };
-
-        atual.manutencoes += 1;
-        mapa.set(item.equipamentoId, atual);
-      });
-
-    return Array.from(mapa.values())
-      .sort((a, b) => b.manutencoes - a.manutencoes || a.nome.localeCompare(b.nome))
-      .slice(0, 5);
-  }, [historico]);
+  const porTipo = Object.keys(TIPOS).map((tipo) => ({
+    tipo,
+    nome: TIPOS[tipo],
+    quantidade: resumo.porTipo.find((item) => item.tipo === tipo)?.quantidade ?? 0,
+  }));
+  const emReparo = resumo.emReparo;
+  const emUso = resumo.emUso;
+  const custoReparos = resumo.custoReparos;
+  const maioresGastos = resumo.maioresGastos;
+  const maisManutencoes = resumo.maisManutencoes;
+  const atividadesRecentes = resumo.atividadesRecentes;
 
   const cards = [
     {
       titulo: "Equipamentos cadastrados",
-      valor: equipamentos.length,
+      valor: resumo.totalEquipamentos,
       descricao: "Total de itens no inventário",
       icone: "▦",
     },
@@ -400,9 +288,9 @@ export default function Home() {
 
             <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid-cols-6">
               {porTipo.map((item) => {
-                const proporcao = equipamentos.length
+                const proporcao = resumo.totalEquipamentos
                   ? Math.round(
-                      (item.quantidade / equipamentos.length) * 100,
+                      (item.quantidade / resumo.totalEquipamentos) * 100,
                     )
                   : 0;
 
@@ -468,7 +356,7 @@ export default function Home() {
               </span>
 
               <span className="text-sm font-bold tabular-nums text-gray-900 dark:text-gray-100">
-                {carregando ? "—" : equipamentos.length}
+                {carregando ? "—" : resumo.totalEquipamentos}
               </span>
             </div>
           </article>
@@ -626,7 +514,7 @@ export default function Home() {
               <p className="py-12 text-center text-sm text-gray-500 dark:text-gray-400">
                 Carregando atividades da unidade...
               </p>
-            ) : historico.length === 0 ? (
+            ) : atividadesRecentes.length === 0 ? (
               <div className="py-12 text-center">
                 <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg border border-gray-300 bg-gray-100 text-lg text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
                   —
@@ -649,7 +537,7 @@ export default function Home() {
               </div>
             ) : (
               <div className="mt-3 divide-y divide-gray-200 dark:divide-gray-600">
-                {historico.slice(0, 5).map((item) => (
+                {atividadesRecentes.map((item) => (
                   <div key={item.id} className="py-4 first:pt-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="rounded-md border border-gray-300 bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200">
