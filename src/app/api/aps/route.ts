@@ -27,7 +27,7 @@ async function contexto(request: Request) {
   if (p && !ehUnidade(p)) return { erro: erro("Unidade inválida.", 400) } as const;
   const unidade = podeAlternar ? (ehUnidade(p) ? p : propria) : propria;
   if (!podeAcessarUnidade(usuario, unidade)) return { erro: erro("Sem permissão para acessar esta unidade.", 403) } as const;
-  return { unidade } as const;
+  return { unidade, usuario } as const;
 }
 
 type ValoresAP = { bloco: string; rack: string; marca: string; modelo: string; macAddress: string; potenciaDbm: number; status: string; observacoes: string | null };
@@ -70,8 +70,7 @@ function apresentar(r: APRow) {
 export async function GET(request: Request) {
   try {
     const c = await contexto(request); if ("erro" in c) return c.erro;
-    const usuario = await obterUsuarioAutenticado();
-    if (!usuario || !ehAdministrador(usuario)) return erro("Somente administradores podem consultar os dados técnicos dos APs.", 403);
+    if (!ehAdministrador(c.usuario)) return erro("Somente administradores podem consultar os dados técnicos dos APs.", 403);
     const [rows] = await pool.execute<APRow[]>(
       "SELECT id, patrimonio, unidade_id, fabricante, modelo, localizacao, mac_address, status, observacoes, detalhes, created_at, updated_at FROM equipamentos WHERE unidade_id = ? AND tipo = 'access-point' ORDER BY JSON_UNQUOTE(JSON_EXTRACT(detalhes, '$.bloco')), localizacao, fabricante, modelo",
       [c.unidade],
@@ -86,8 +85,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const c = await contexto(request); if ("erro" in c) return c.erro;
-    const usuario = await obterUsuarioAutenticado();
-    if (!usuario || !ehAdministrador(usuario)) return erro("Somente administradores podem editar os dados técnicos dos APs.", 403);
+    if (!ehAdministrador(c.usuario)) return erro("Somente administradores podem editar os dados técnicos dos APs.", 403);
     const b: unknown = await request.json();
     if (!b || typeof b !== "object" || Array.isArray(b)) return erro("Dados inválidos.", 400);
     const v = validar(b as Record<string, unknown>); if (!v.ok) return erro(v.erro, 400);
