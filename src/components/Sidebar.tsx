@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -13,8 +12,8 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
   const pathname = usePathname();
   const router = useRouter();
   const { unidadeAtiva, setUnidadeAtiva, podeAlternarUnidade, unidadeCarregada, usuario } = useUnidade();
-  const [nome] = useState(usuario.nome || "Usuário");
-  const [perfil] = useState(usuario.perfil || "usuario");
+  const nome = usuario.nome || "Usuário";
+  const perfil = usuario.perfil || "usuario";
   const [saindo, setSaindo] = useState(false);
   const [erro, setErro] = useState("");
 
