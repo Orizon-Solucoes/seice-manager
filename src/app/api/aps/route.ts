@@ -105,12 +105,28 @@ export async function POST(request: Request) {
     try {
       await conexao.beginTransaction();
       transacaoIniciada = true;
+      // Serializa cadastros de AP por unidade e reutiliza lacunas de patrimônio.
       await conexao.execute("INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES ('access-point', ?, 0) ON DUPLICATE KEY UPDATE ultimo_numero = ultimo_numero", [c.unidade]);
-      await conexao.execute("UPDATE sequencias_patrimonio SET ultimo_numero = LAST_INSERT_ID(ultimo_numero + 1) WHERE tipo = 'access-point' AND unidade_id = ?", [c.unidade]);
-      const [numeros] = await conexao.execute<(RowDataPacket & { numero: number | string })[]>("SELECT LAST_INSERT_ID() AS numero");
-      const numero = Number(numeros[0]?.numero);
-      if (!Number.isSafeInteger(numero) || numero < 1) throw new Error("Não foi possível reservar o patrimônio do AP.");
+      await conexao.execute("SELECT ultimo_numero FROM sequencias_patrimonio WHERE tipo = 'access-point' AND unidade_id = ? FOR UPDATE", [c.unidade]);
+      const [patrimonios] = await conexao.execute<(RowDataPacket & { patrimonio: string })[]>(
+        "SELECT patrimonio FROM equipamentos WHERE tipo = 'access-point' AND unidade_id = ? AND patrimonio LIKE ?",
+        [c.unidade, "AP-" + c.unidade + "-%"],
+      );
+      const usados = new Set<number>();
+      for (const item of patrimonios) {
+        const match = new RegExp("^AP-" + c.unidade + "-([0-9]+)$", "i").exec(item.patrimonio ?? "");
+        if (match) {
+          const n = Number(match[1]);
+          if (Number.isSafeInteger(n) && n > 0) usados.add(n);
+        }
+      }
+      let numero = 1;
+      while (usados.has(numero)) numero += 1;
       patrimonio = "AP-" + c.unidade + "-" + String(numero).padStart(3, "0");
+      await conexao.execute(
+        "UPDATE sequencias_patrimonio SET ultimo_numero = GREATEST(ultimo_numero, ?) WHERE tipo = 'access-point' AND unidade_id = ?",
+        [numero, c.unidade],
+      );
       const [insercao] = await conexao.execute<ResultSetHeader>(
         "INSERT INTO equipamentos (patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, mac_address, status, observacoes, detalhes, unidade_id) VALUES (?, 'access-point', ?, ?, NULL, ?, ?, ?, ?, ?, ?)",
         [patrimonio, a.marca, a.modelo, a.rack, a.macAddress, a.status, a.observacoes, JSON.stringify(detalhes), c.unidade],
