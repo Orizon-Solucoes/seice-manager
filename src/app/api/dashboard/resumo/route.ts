@@ -43,19 +43,22 @@ export async function GET(request: Request) {
       return erroJson("Você não tem permissão para acessar esta unidade.", 403);
     }
 
-    const [inventarioRows] = await pool.execute<
-      (RowDataPacket & { tipo: string; quantidade: number | string })[]
-    >(
-      "SELECT tipo, COUNT(*) AS quantidade FROM equipamentos WHERE unidade_id = ? GROUP BY tipo",
-      [unidade],
-    );
-
-    const [totaisRows] = await pool.execute<
-      (RowDataPacket & { total: number | string; em_uso: number | string; em_reparo: number | string })[]
-    >(
-      "SELECT COUNT(*) AS total, COALESCE(SUM(status = 'em-uso'), 0) AS em_uso, COALESCE(SUM(status = 'em-reparo'), 0) AS em_reparo FROM equipamentos WHERE unidade_id = ?",
-      [unidade],
-    );
+    const [inventarioResultado, totaisResultado] = await Promise.all([
+      pool.execute<
+        (RowDataPacket & { tipo: string; quantidade: number | string })[]
+      >(
+        "SELECT tipo, COUNT(*) AS quantidade FROM equipamentos WHERE unidade_id = ? GROUP BY tipo",
+        [unidade],
+      ),
+      pool.execute<
+        (RowDataPacket & { total: number | string; em_uso: number | string; em_reparo: number | string })[]
+      >(
+        "SELECT COUNT(*) AS total, COALESCE(SUM(status = 'em-uso'), 0) AS em_uso, COALESCE(SUM(status = 'em-reparo'), 0) AS em_reparo FROM equipamentos WHERE unidade_id = ?",
+        [unidade],
+      ),
+    ]);
+    const inventarioRows = inventarioResultado[0];
+    const totaisRows = totaisResultado[0];
 
     const inventario = inventarioRows.map((row) => ({
       tipo: row.tipo,
