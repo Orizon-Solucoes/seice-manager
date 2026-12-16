@@ -113,30 +113,54 @@ const PREFIXOS_PATRIMONIO: Record<TipoEquipamento, string> = {
   "access-point": "AP",
 };
 
-async function obterProximoPatrimonio(tipo: TipoEquipamento, unidade: UnidadeId): Promise<string> {
-  const [rows] = await pool.execute<(RowDataPacket & { ultimo_numero: number | string })[]>(
-    "SELECT ultimo_numero FROM sequencias_patrimonio WHERE tipo = ? AND unidade_id = ? LIMIT 1",
-    [tipo, unidade],
-  );
-  const numero = Number(rows[0]?.ultimo_numero ?? 0) + 1;
+function formatarPatrimonio(tipo: TipoEquipamento, unidade: UnidadeId, numero: number): string {
   return PREFIXOS_PATRIMONIO[tipo] + "-" + unidade + "-" + String(numero).padStart(3, "0");
 }
 
+async function buscarMenorNumeroLivre(
+  executar: Pick<PoolConnection, "execute">,
+  tipo: TipoEquipamento,
+  unidade: UnidadeId,
+): Promise<number> {
+  const prefixo = PREFIXOS_PATRIMONIO[tipo] + "-" + unidade + "-";
+  const [rows] = await executar.execute<(RowDataPacket & { patrimonio: string })[]>(
+    "SELECT patrimonio FROM equipamentos WHERE tipo = ? AND unidade_id = ? AND patrimonio LIKE ?",
+    [tipo, unidade, prefixo + "%"],
+  );
+  const usados = new Set<number>();
+  for (const row of rows) {
+    const correspondencia = new RegExp("^" + prefixo + "([0-9]+)$", "i").exec(row.patrimonio ?? "");
+    if (!correspondencia) continue;
+    const numero = Number(correspondencia[1]);
+    if (Number.isSafeInteger(numero) && numero > 0) usados.add(numero);
+  }
+  let proximo = 1;
+  while (usados.has(proximo)) proximo += 1;
+  return proximo;
+}
+
+async function obterProximoPatrimonio(tipo: TipoEquipamento, unidade: UnidadeId): Promise<string> {
+  const numero = await buscarMenorNumeroLivre(pool, tipo, unidade);
+  return formatarPatrimonio(tipo, unidade, numero);
+}
+
 async function reservarProximoPatrimonio(conexao: PoolConnection, tipo: TipoEquipamento, unidade: UnidadeId): Promise<string> {
+  // A linha da sequência funciona como trava por tipo/unidade. Assim, dois cadastros
+  // simultâneos não conseguem reservar o mesmo menor número livre.
   await conexao.execute(
     "INSERT INTO sequencias_patrimonio (tipo, unidade_id, ultimo_numero) VALUES (?, ?, 0) ON DUPLICATE KEY UPDATE ultimo_numero = ultimo_numero",
     [tipo, unidade],
   );
   await conexao.execute(
-    "UPDATE sequencias_patrimonio SET ultimo_numero = LAST_INSERT_ID(ultimo_numero + 1) WHERE tipo = ? AND unidade_id = ?",
+    "SELECT ultimo_numero FROM sequencias_patrimonio WHERE tipo = ? AND unidade_id = ? FOR UPDATE",
     [tipo, unidade],
   );
-  const [rows] = await conexao.execute<(RowDataPacket & { numero: number | string })[]>(
-    "SELECT LAST_INSERT_ID() AS numero",
+  const numero = await buscarMenorNumeroLivre(conexao, tipo, unidade);
+  await conexao.execute(
+    "UPDATE sequencias_patrimonio SET ultimo_numero = GREATEST(ultimo_numero, ?) WHERE tipo = ? AND unidade_id = ?",
+    [numero, tipo, unidade],
   );
-  const numero = Number(rows[0]?.numero);
-  if (!Number.isSafeInteger(numero) || numero < 1) throw new Error("Falha ao reservar o patrimônio.");
-  return PREFIXOS_PATRIMONIO[tipo] + "-" + unidade + "-" + String(numero).padStart(3, "0");
+  return formatarPatrimonio(tipo, unidade, numero);
 }
 
 async function atualizarSequenciaPatrimonioManual(conexao: PoolConnection, tipo: TipoEquipamento, unidade: UnidadeId, numero: number): Promise<void> {

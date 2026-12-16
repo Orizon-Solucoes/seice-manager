@@ -274,7 +274,7 @@ export default function CadastroPage() {
                   </p>
                 )}
                 <p className="mt-1.5 text-xs leading-5 text-gray-500 dark:text-gray-400">
-                  Identificação sugerida pelo sistema no padrão SIGLA-UNIDADE-NÚMERO (ex.: CHROME-CE-001). A numeração é independente por tipo e unidade. Você pode informar outro número, desde que mantenha o padrão e não esteja em uso nesta unidade.
+                  Identificação sugerida pelo sistema no padrão SIGLA-UNIDADE-NÚMERO (ex.: CHROME-CE-001). A numeração é independente por tipo e unidade e reutiliza automaticamente o menor número livre, inclusive após a exclusão de um equipamento. Você pode informar outro número, desde que mantenha o padrão e não esteja em uso nesta unidade.
                 </p>
               </div>
 
