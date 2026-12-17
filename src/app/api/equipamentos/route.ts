@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
-import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
+import { normalizarStatusEquipamento, STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 import {
   obterUsuarioAutenticado,
   type UsuarioAutenticado,
@@ -194,7 +194,7 @@ function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
     modelo: row.modelo ?? "",
     numeroSerie: administrador ? row.numero_serie ?? "" : "",
     localizacao: row.localizacao ?? "",
-    status: row.status,
+    status: normalizarStatusEquipamento(row.status),
     observacoes: administrador ? row.observacoes ?? "" : "",
     detalhes,
     unidadeId: row.unidade_id,
