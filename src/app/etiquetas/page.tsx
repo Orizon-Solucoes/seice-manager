@@ -266,6 +266,7 @@ export default function EtiquetasPage() {
           @page { size: A4 portrait; margin: 0; }
           html, body {
             width: 210mm !important;
+            min-width: 210mm !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -275,9 +276,7 @@ export default function EtiquetasPage() {
           .etiquetas-impressao, .etiquetas-impressao * { visibility: visible !important; }
           .etiquetas-impressao {
             display: block !important;
-            position: absolute !important;
-            top: 0 !important;
-            left: 0 !important;
+            position: static !important;
             width: 210mm !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -286,30 +285,24 @@ export default function EtiquetasPage() {
             box-sizing: border-box !important;
             display: grid !important;
             position: relative !important;
-            top: -5mm !important;
-            left: -5mm !important;
-            width: 195.5mm !important;
-            height: 266.7mm !important;
-            margin: 15.15mm auto 0 !important;
-            padding: 0 !important;
+            width: 210mm !important;
+            height: 297mm !important;
+            margin: 0 !important;
+            padding: 15.2mm 7.2mm 15.1mm !important;
             grid-template-columns: repeat(3, 63.5mm) !important;
             grid-template-rows: repeat(7, 38.1mm) !important;
             grid-auto-flow: row !important;
-            column-gap: 2.5mm !important;
+            column-gap: 2.6mm !important;
             row-gap: 0 !important;
             justify-content: start !important;
             align-content: start !important;
             overflow: hidden !important;
-            break-inside: avoid-page !important;
+            break-inside: avoid !important;
             page-break-inside: avoid !important;
           }
-          .etiqueta-folha:not(:last-child) {
-            break-after: page !important;
-            page-break-after: always !important;
-          }
-          .etiqueta-folha:last-child {
-            break-after: auto !important;
-            page-break-after: auto !important;
+          .etiqueta-folha + .etiqueta-folha {
+            break-before: page !important;
+            page-break-before: always !important;
           }
           .etiqueta-folha > .etiqueta {
             box-sizing: border-box !important;
