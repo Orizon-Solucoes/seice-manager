@@ -272,6 +272,17 @@ export default function EtiquetasPage() {
             padding: 0 !important;
             background: #fff !important;
           }
+          body > main,
+          main {
+            box-sizing: border-box !important;
+            width: 210mm !important;
+            min-width: 210mm !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow: visible !important;
+          }
           body * { visibility: hidden !important; }
           .etiquetas-impressao, .etiquetas-impressao * { visibility: visible !important; }
           .etiquetas-impressao {
