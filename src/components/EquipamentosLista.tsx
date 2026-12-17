@@ -100,6 +100,7 @@ export default function EquipamentosLista({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const retorno = `${pathname}${searchParams.toString() ? `?${searchParams.toString()}` : ""}`;
+  const urlDetalhes = (id: string) => `/cadastros/equipamentos/${encodeURIComponent(id)}?returnTo=${encodeURIComponent(retorno)}`;
   const urlEditar = (id: string) => `/cadastros/equipamentos/${encodeURIComponent(id)}/editar?returnTo=${encodeURIComponent(retorno)}`;
   const { unidadeAtiva, unidadeCarregada } = useUnidade();
 
@@ -413,7 +414,8 @@ export default function EquipamentosLista({
               {lista.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-[#55555c] dark:bg-[#252b30]"
+                  onClick={() => router.push(urlDetalhes(item.id))}
+                  className="cursor-pointer rounded-xl border border-gray-200 bg-gray-50 p-4 transition hover:border-blue-300 hover:bg-blue-50/40 dark:border-[#55555c] dark:bg-[#252b30] dark:hover:border-blue-800 dark:hover:bg-[#20363e]"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
@@ -510,14 +512,16 @@ export default function EquipamentosLista({
 
                   <div className="mt-4 grid grid-cols-1 gap-2 border-t border-gray-200 pt-3 dark:border-gray-600">
                     <Link
-                      href={urlEditar(item.id)}
-                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-700"
+                      href={urlDetalhes(item.id)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-200 dark:hover:bg-blue-950/60"
                     >
-                      Abrir / editar equipamento
+                      Ver detalhes
                     </Link>
+                    <Link href={urlEditar(item.id)} onClick={(e) => e.stopPropagation()} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-700">Editar</Link>
                     <button
                       type="button"
-                      onClick={() => void excluirEquipamento(item)}
+                      onClick={(e) => { e.stopPropagation(); void excluirEquipamento(item); }}
                       disabled={carregando}
                       className="col-span-2 inline-flex min-h-10 items-center justify-center rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"
                     >
@@ -564,14 +568,14 @@ export default function EquipamentosLista({
                       key={item.id}
                       role="link"
                       tabIndex={0}
-                      aria-label={`Editar ${NOMES[item.tipo]} ${item.patrimonio || item.id}`}
+                      aria-label={`Ver detalhes de ${NOMES[item.tipo]} ${item.patrimonio || item.id}`}
                       onClick={() =>
-                        router.push(urlEditar(item.id))
+                        router.push(urlDetalhes(item.id))
                       }
                       onKeyDown={(e) => {
                         if (e.key === "Enter" || e.key === " ") {
                           e.preventDefault();
-                          router.push(urlEditar(item.id));
+                          router.push(urlDetalhes(item.id));
                         }
                       }}
                       className="cursor-pointer hover:bg-teal-50/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-gray-500 dark:hover:bg-[#20363e]"
@@ -670,7 +674,7 @@ export default function EquipamentosLista({
                             onClick={(e) => e.stopPropagation()}
                             className="inline-flex items-center rounded-lg border border-gray-300 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-[#606066] dark:text-gray-100 dark:hover:bg-[#505057]"
                           >
-                            Abrir / editar
+                            Editar
                           </Link>
 
                           <button
