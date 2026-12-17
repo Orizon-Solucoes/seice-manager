@@ -266,7 +266,7 @@ export default function EtiquetasPage() {
           @page { size: A4 portrait; margin: 0; }
           html, body {
             width: 210mm !important;
-            height: 297mm !important;
+            height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #fff !important;
@@ -275,6 +275,9 @@ export default function EtiquetasPage() {
           .etiquetas-impressao, .etiquetas-impressao * { visibility: visible !important; }
           .etiquetas-impressao {
             display: block !important;
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
             width: 210mm !important;
             margin: 0 !important;
             padding: 0 !important;
@@ -282,10 +285,13 @@ export default function EtiquetasPage() {
           .etiqueta-folha {
             box-sizing: border-box !important;
             display: grid !important;
-            width: 210mm !important;
-            height: 297mm !important;
-            padding: 15.1mm 7.25mm 15.2mm !important;
-            margin: 0 !important;
+            position: relative !important;
+            top: -5mm !important;
+            left: -5mm !important;
+            width: 195.5mm !important;
+            height: 266.7mm !important;
+            margin: 15.15mm auto 0 !important;
+            padding: 0 !important;
             grid-template-columns: repeat(3, 63.5mm) !important;
             grid-template-rows: repeat(7, 38.1mm) !important;
             grid-auto-flow: row !important;
@@ -294,6 +300,10 @@ export default function EtiquetasPage() {
             justify-content: start !important;
             align-content: start !important;
             overflow: hidden !important;
+            break-inside: avoid-page !important;
+            page-break-inside: avoid !important;
+          }
+          .etiqueta-folha:not(:last-child) {
             break-after: page !important;
             page-break-after: always !important;
           }
@@ -301,12 +311,14 @@ export default function EtiquetasPage() {
             break-after: auto !important;
             page-break-after: auto !important;
           }
-          .etiqueta {
+          .etiqueta-folha > .etiqueta {
             box-sizing: border-box !important;
             width: 63.5mm !important;
             height: 38.1mm !important;
             min-width: 63.5mm !important;
             max-width: 63.5mm !important;
+            min-height: 38.1mm !important;
+            max-height: 38.1mm !important;
             aspect-ratio: auto !important;
             margin: 0 !important;
             overflow: hidden !important;
