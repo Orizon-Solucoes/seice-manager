@@ -1447,3 +1447,26 @@ main tbody tr[class*="hover:bg-teal-"]:hover {
   --info-soft: #f0f0ed;
   --shadow-card: 0 1px 3px rgb(0 0 0 / .045), 0 4px 12px rgb(0 0 0 / .025);
 }
+
+
+/* Cores finais e únicas dos status de equipamentos: prevalecem sobre regras legadas. */
+main .status-badge.status-badge--em-uso {
+  background: #e8f4eb !important;
+  border-color: #28734a !important;
+  color: #28734a !important;
+}
+main .status-badge.status-badge--disponivel {
+  background: #e6edf4 !important;
+  border-color: #134074 !important;
+  color: #134074 !important;
+}
+.dark main .status-badge.status-badge--em-uso {
+  background: #183a2b !important;
+  border-color: #8ac49b !important;
+  color: #8ac49b !important;
+}
+.dark main .status-badge.status-badge--disponivel {
+  background: #173654 !important;
+  border-color: #8DA9C4 !important;
+  color: #8DA9C4 !important;
+}
