@@ -1,4 +1,5 @@
 
+import { randomUUID } from "node:crypto";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
@@ -431,8 +432,8 @@ export async function POST(request: Request) {
       }
 
       const [insercao] = await conexao.execute<ResultSetHeader>(
-        "INSERT INTO equipamentos (patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, status, observacoes, detalhes, unidade_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [patrimonio, tipo, fabricante, modelo, numeroSerie, localizacao, status, observacoes, JSON.stringify(detalhes), unidade],
+        "INSERT INTO equipamentos (patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, status, observacoes, detalhes, unidade_id, qr_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [patrimonio, tipo, fabricante, modelo, numeroSerie, localizacao, status, observacoes, JSON.stringify(detalhes), unidade, randomUUID()],
       );
       id = String(insercao.insertId);
       await conexao.commit();
