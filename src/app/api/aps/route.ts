@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 import { ehAdministrador, obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -41,12 +42,12 @@ function validar(b: Record<string, unknown>): ResultadoValidacao {
   const modelo = String(b.modelo ?? "").trim();
   const macAddress = String(b.macAddress ?? "").trim().toUpperCase().replace(/-/g, ":");
   const potenciaDbm = Number(b.potenciaDbm);
-  const status = String(b.status ?? "OK");
+  const status = String(b.status ?? "disponivel");
   const observacoes = String(b.observacoes ?? "").trim() || null;
   if (!bloco || !rack || !marca || !modelo || !macAddress) return { ok: false, erro: "Preencha bloco, rack, marca, modelo e MAC Address." };
   if (!/^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(macAddress)) return { ok: false, erro: "MAC inválido. Use AA:BB:CC:DD:EE:FF." };
   if (!Number.isFinite(potenciaDbm) || potenciaDbm < 0 || potenciaDbm > 100) return { ok: false, erro: "Informe uma potência válida em dBm." };
-  if (!["OK", "Atenção", "Em manutenção", "Inativo"].includes(status)) return { ok: false, erro: "Status inválido." };
+  if (!STATUS_EQUIPAMENTOS.some((item) => item.value === status)) return { ok: false, erro: "Status inválido." };
   return { ok: true, valores: { bloco, rack, marca, modelo, macAddress, potenciaDbm, status, observacoes } };
 }
 
@@ -202,7 +203,7 @@ export async function DELETE(request: Request) {
     if (Number(historicos[0]?.total ?? 0) > 0) {
       await conexao.rollback();
       transacaoIniciada = false;
-      return erro("Este AP possui histórico vinculado e não pode ser excluído. Preserve os registros e altere o status para Inativo, se necessário.", 409);
+      return erro("Este AP possui histórico vinculado e não pode ser excluído. Preserve os registros e altere o status para Para descarte, se necessário.", 409);
     }
 
     const [resultado] = await conexao.execute<ResultSetHeader>(
