@@ -2,6 +2,7 @@
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 import {
   ehAdministrador,
   obterUsuarioAutenticado,
@@ -21,14 +22,7 @@ const TIPOS = [
   "access-point",
 ] as const;
 
-const STATUS = [
-  "disponivel",
-  "em-uso",
-  "em-reparo",
-  "reserva",
-  "inativo",
-  "para-descarte",
-] as const;
+const STATUS = STATUS_EQUIPAMENTOS.map((item) => item.value);
 
 type TipoEquipamento = (typeof TIPOS)[number];
 type StatusEquipamento = (typeof STATUS)[number];
@@ -200,11 +194,7 @@ export async function PATCH(
       return erroJson("O patrimônio é obrigatório. Informe um código no padrão da unidade.", 400);
     }
 
-    const statusChromebook = ["em-uso", "disponivel", "reserva", "para-descarte"];
-    if (
-      !STATUS.includes(status as StatusEquipamento) ||
-      (tipo === "chromebook" && !statusChromebook.includes(status))
-    ) {
+    if (!STATUS.includes(status as StatusEquipamento)) {
       return erroJson("Selecione um status válido para este equipamento.", 400);
     }
 
