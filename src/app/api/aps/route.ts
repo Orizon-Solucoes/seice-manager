@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
-import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
+import { normalizarStatusEquipamento, STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 import { ehAdministrador, obterUsuarioAutenticado, podeAcessarUnidade } from "@/lib/auth";
 
 export const runtime = "nodejs";
@@ -64,7 +64,7 @@ function apresentar(r: APRow) {
     id: String(r.id), idInterno: Number(r.id), patrimonio: r.patrimonio ?? "",
     unidadeId: r.unidade_id, bloco: d.bloco || "", rack: d.rack || r.localizacao || "",
     marca: r.fabricante || "", modelo: r.modelo || "", macAddress: r.mac_address || d.macAddress || "",
-    potenciaDbm: Number(d.potenciaDbm ?? 0), status: r.status,
+    potenciaDbm: Number(d.potenciaDbm ?? 0), status: normalizarStatusEquipamento(r.status),
     observacoes: r.observacoes ?? "", criadoEm: r.created_at, atualizadoEm: r.updated_at,
   };
 }
