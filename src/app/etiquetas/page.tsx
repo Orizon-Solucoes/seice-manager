@@ -253,49 +253,138 @@ export default function EtiquetasPage() {
       <section className="etiquetas-impressao">
         {Array.from({ length: Math.ceil(paraImprimir.length / 21) }, (_, folha) => (
           <div className="etiqueta-folha" key={folha}>
-            {paraImp      <style jsx global>{`
+            {paraImprimir.slice(folha * 21, (folha + 1) * 21).map(item => (
+              <EtiquetaVisual key={item.id} item={item} configuracao={obterConfiguracao(item)} />
+            ))}
+          </div>
+        ))}
+      </section>
+
+      <style jsx global>{`
         .etiquetas-impressao { display: none; }
         @media print {
           @page { size: A4 portrait; margin: 0; }
-          html, body { width: 210mm !important; height: 297mm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+          html, body {
+            width: 210mm !important;
+            height: 297mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
+          }
           body * { visibility: hidden !important; }
           .etiquetas-impressao, .etiquetas-impressao * { visibility: visible !important; }
-          .etiquetas-impressao { display: block !important; width: 210mm !important; margin: 0 !important; padding: 0 !important; }
+          .etiquetas-impressao {
+            display: block !important;
+            width: 210mm !important;
+            margin: 0 !important;
+            padding: 0 !important;
+          }
           .etiqueta-folha {
-            box-sizing: border-box !important; display: grid !important; width: 210mm !important; height: 297mm !important;
-            padding: 15.1mm 0 15.2mm !important; margin: 0 !important;
-            grid-template-columns: repeat(3, 63.5mm) !important; grid-template-rows: repeat(7, 38.1mm) !important;
-            grid-auto-flow: row !important; column-gap: 6.5mm !important; row-gap: 0 !important;
-            justify-content: start !important; align-content: start !important; overflow: hidden !important;
-            break-after: page !important; page-break-after: always !important;
+            box-sizing: border-box !important;
+            display: grid !important;
+            width: 210mm !important;
+            height: 297mm !important;
+            padding: 15.1mm 7.25mm 15.2mm !important;
+            margin: 0 !important;
+            grid-template-columns: repeat(3, 63.5mm) !important;
+            grid-template-rows: repeat(7, 38.1mm) !important;
+            grid-auto-flow: row !important;
+            column-gap: 2.5mm !important;
+            row-gap: 0 !important;
+            justify-content: start !important;
+            align-content: start !important;
+            overflow: hidden !important;
+            break-after: page !important;
+            page-break-after: always !important;
           }
-          .etiqueta-folha:last-child { break-after: auto !important; page-break-after: auto !important; }
+          .etiqueta-folha:last-child {
+            break-after: auto !important;
+            page-break-after: auto !important;
+          }
           .etiqueta {
-            box-sizing: border-box !important; width: 63.5mm !important; height: 38.1mm !important;
-            min-width: 63.5mm !important; max-width: 63.5mm !important; aspect-ratio: auto !important;
-            margin: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important;
-            padding: 1.3mm !important; background: #fff !important; color: #172b43 !important;
-            break-inside: avoid !important; page-break-inside: avoid !important; print-color-adjust: exact !important;
-            -webkit-print-color-adjust: exact !important; font-family: Arial, sans-serif !important;
+            box-sizing: border-box !important;
+            width: 63.5mm !important;
+            height: 38.1mm !important;
+            min-width: 63.5mm !important;
+            max-width: 63.5mm !important;
+            aspect-ratio: auto !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+            display: flex !important;
+            flex-direction: column !important;
+            padding: 1.3mm !important;
+            background: #fff !important;
+            color: #172b43 !important;
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
+            print-color-adjust: exact !important;
+            -webkit-print-color-adjust: exact !important;
+            font-family: Arial, sans-serif !important;
           }
-          .etiqueta-cabecalho { display: flex !important; justify-content: space-between !important; align-items: center !important;
-            flex: 0 0 auto !important; background: #e8edf2 !important; padding: .8mm 1.1mm !important;
-            font-size: 6.5pt !important; line-height: 1 !important; color: #172b43 !important; }
-          .etiqueta-cabecalho span { color: #8a6d00 !important; font-weight: 800 !important; font-size: 5.5pt !important; }
-          .etiqueta-corpo { display: flex !important; align-items: center !important; gap: 1.2mm !important;
-            flex: 1 1 auto !important; min-height: 0 !important; padding: .6mm 0 !important; }
-          .etiqueta-qr { display: block !important; width: 19mm !important; height: 19mm !important; flex: 0 0 19mm !important;
-            background: #fff !important; padding: .4mm !important; object-fit: contain !important; }
-          .etiqueta-dados { min-width: 0 !important; align-self: stretch !important; display: flex !important;
-            flex-direction: column !important; justify-content: center !important; align-items: flex-start !important;
-            gap: .7mm !important; padding: .4mm 0 !important; font-size: 5.5pt !important; line-height: 1.05 !important;
-            overflow-wrap: anywhere !important; color: #000 !important; }
-          .etiqueta-dados > * { max-width: 100% !important; font-size: 5.5pt !important; line-height: 1.05 !important; font-weight: 400 !important; }
+          .etiqueta-cabecalho {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            flex: 0 0 auto !important;
+            background: #e8edf2 !important;
+            padding: .8mm 1.1mm !important;
+            font-size: 6.5pt !important;
+            line-height: 1 !important;
+            color: #172b43 !important;
+          }
+          .etiqueta-cabecalho span {
+            color: #8a6d00 !important;
+            font-weight: 800 !important;
+            font-size: 5.5pt !important;
+          }
+          .etiqueta-corpo {
+            display: flex !important;
+            align-items: center !important;
+            gap: 1.2mm !important;
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            padding: .6mm 0 !important;
+          }
+          .etiqueta-qr {
+            display: block !important;
+            width: 19mm !important;
+            height: 19mm !important;
+            flex: 0 0 19mm !important;
+            background: #fff !important;
+            padding: .4mm !important;
+            object-fit: contain !important;
+          }
+          .etiqueta-dados {
+            min-width: 0 !important;
+            align-self: stretch !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: flex-start !important;
+            gap: .7mm !important;
+            padding: .4mm 0 !important;
+            font-size: 5.5pt !important;
+            line-height: 1.05 !important;
+            overflow-wrap: anywhere !important;
+            color: #000 !important;
+          }
+          .etiqueta-dados > * {
+            max-width: 100% !important;
+            font-size: 5.5pt !important;
+            line-height: 1.05 !important;
+            font-weight: 400 !important;
+          }
           .etiqueta-dados .etiqueta-nome { font-weight: 700 !important; }
-          .etiqueta footer { flex: 0 0 auto !important; border-top: .2mm solid #cbd5df !important; padding-top: .5mm !important;
-            color: #000 !important; font-size: 4.8pt !important; line-height: 1 !important; font-weight: 800 !important; text-align: center !important; }
-        }
-      `}</style>; border-top: .25mm solid #cbd5df !important; padding-top: .8mm !important; color: #000 !important; font-size: 5.5pt !important; font-weight: 800 !important; text-align: center !important; }
+          .etiqueta footer {
+            flex: 0 0 auto !important;
+            border-top: .2mm solid #cbd5df !important;
+            padding-top: .5mm !important;
+            color: #000 !important;
+            font-size: 4.8pt !important;
+            line-height: 1 !important;
+            font-weight: 800 !important;
+            text-align: center !important;
+          }
         }
       `}</style>
     </main>
