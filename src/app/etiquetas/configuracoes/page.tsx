@@ -6,7 +6,7 @@ import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, nomeTipoEtiqueta, type C
 
 const EXEMPLO = {
   id: "EXEMPLO-001", token: "00000000-0000-4000-8000-000000000001",
-  patrimonio: "CHROME-CE-001", numeroEtiqueta: "17", tipo: "chromebook", fabricante: "SAMSUNG",
+  patrimonio: "CHROME-CE-001", numeroEtiqueta: "17", numeroSerie: "SN123456789", mac: "00:1A:2B:3C:4D:5E", tipo: "chromebook", fabricante: "SAMSUNG",
   modelo: "XE501C13", unidade: "CE" as const, setor: "COORDENAÇÃO",
 };
 

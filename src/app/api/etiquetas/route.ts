@@ -83,6 +83,7 @@ export async function GET(request: Request) {
         token,
         patrimonio: row.patrimonio ?? "",
         numeroEtiqueta: String(detalhes.numeroEtiqueta ?? detalhes.numeroChromebook ?? ""),
+        numeroSerie: row.numero_serie ?? "",
         tipo: row.tipo,
         fabricante: row.fabricante ?? "",
         modelo: row.modelo ?? "",
