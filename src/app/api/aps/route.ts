@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
@@ -110,8 +111,8 @@ export async function POST(request: Request) {
       if (!Number.isSafeInteger(numero) || numero < 1) throw new Error("Não foi possível reservar o patrimônio do AP.");
       patrimonio = "AP-" + c.unidade + "-" + String(numero).padStart(3, "0");
       const [insercao] = await conexao.execute<ResultSetHeader>(
-        "INSERT INTO equipamentos (patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, mac_address, status, observacoes, detalhes, unidade_id) VALUES (?, 'access-point', ?, ?, NULL, ?, ?, ?, ?, ?, ?)",
-        [patrimonio, a.marca, a.modelo, a.rack, a.macAddress, a.status, a.observacoes, JSON.stringify(detalhes), c.unidade],
+        "INSERT INTO equipamentos (patrimonio, tipo, fabricante, modelo, numero_serie, localizacao, mac_address, status, observacoes, detalhes, unidade_id, qr_token) VALUES (?, 'access-point', ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)",
+        [patrimonio, a.marca, a.modelo, a.rack, a.macAddress, a.status, a.observacoes, JSON.stringify(detalhes), c.unidade, randomUUID()],
       );
       id = String(insercao.insertId);
       await conexao.commit();
