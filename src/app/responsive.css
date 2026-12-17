@@ -1,0 +1,110 @@
+/* Responsividade transversal do SEICE Manager. */
+html, body { width: 100%; max-width: 100%; }
+body { overflow-x: clip; }
+main, main > div, main section, main article { min-width: 0; }
+main img, main svg, main canvas, main video { max-width: 100%; }
+main input, main select, main textarea { max-width: 100%; min-width: 0; }
+main .overflow-x-auto {
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+main table { max-width: 100%; }
+main th, main td { overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  body { font-size: 14px; }
+  main[class~="md:pl-60"], main.pl-60 { min-height: auto; padding-left: 0 !important; }
+  main { width: 100%; }
+  main .grid, main .flex { min-width: 0; }
+  main .flex > * { min-width: 0; }
+  main h1 { overflow-wrap: anywhere; }
+  main [class*="text-4xl"] { font-size: 1.8rem; line-height: 1.2; }
+  main [class*="text-3xl"] { font-size: 1.55rem; line-height: 1.25; }
+  main .overflow-x-auto { width: 100%; }
+  main table { white-space: normal; }
+  aside { width: min(19rem, calc(100vw - 3rem)) !important; }
+}
+@media (max-width: 480px) {
+  main [class*="p-8"], main [class*="p-6"] { padding: 1rem; }
+  main [class*="px-8"], main [class*="px-6"] { padding-inline: 1rem; }
+  main [class*="gap-6"], main [class*="gap-5"] { gap: 1rem; }
+  main button, main a { overflow-wrap: anywhere; }
+  main [class*="grid-cols-3"], main [class*="grid-cols-4"] { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) and (max-width: 1100px) {
+  main { min-width: 0; }
+  main [class*="grid-cols-4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+
+/* Revisão responsiva transversal: controles e grupos de ação alinhados. */
+main button,
+main a[role="button"],
+main form button {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  line-height: 1.25;
+  vertical-align: middle;
+}
+main button > svg,
+main a[role="button"] > svg { flex: 0 0 auto; }
+main form { min-width: 0; }
+main form > div,
+main form label,
+main form fieldset { min-width: 0; }
+main form label { display: block; }
+main form label input,
+main form label select,
+main form label textarea { display: block; width: 100%; }
+main [class*="grid-cols-"] { min-width: 0; }
+main [class*="grid-cols-"] > * { min-width: 0; }
+main [class*="flex"][class*="items-center"] > button,
+main [class*="flex"][class*="items-center"] > a[role="button"] { flex-shrink: 0; }
+main [class*="overflow-x-auto"] { width: 100%; }
+main table { min-width: 640px; }
+main [role="dialog"],
+main [aria-modal="true"] {
+  max-width: min(calc(100vw - 2rem), 56rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  main { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  main form [class*="grid-cols-2"],
+  main form [class*="grid-cols-3"],
+  main form [class*="grid-cols-4"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  main [class*="flex-row"][class*="items-center"] { flex-wrap: wrap; }
+  main [class*="flex-row"][class*="items-center"] > button,
+  main [class*="flex-row"][class*="items-center"] > a { max-width: 100%; }
+  main [class*="justify-between"] { gap: .75rem; }
+  main [class*="justify-between"] > button,
+  main [class*="justify-between"] > a { flex-shrink: 1; }
+  main [role="dialog"],
+  main [aria-modal="true"] {
+    width: calc(100vw - 1rem);
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+  }
+}
+@media (max-width: 420px) {
+  main button,
+  main a[role="button"] { padding-inline: .7rem; font-size: .8rem; }
+  main [class*="gap-4"] { gap: .75rem; }
+}

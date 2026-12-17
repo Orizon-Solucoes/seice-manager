@@ -1,0 +1,70 @@
+/* SEICE Manager — visibilidade consistente das ações */
+main button:not([class*="bg-"]),
+main button[class*="bg-transparent"] {
+  background: var(--surface-muted) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border-strong) !important;
+  box-shadow: 0 1px 2px rgb(11 37 69 / .06) !important;
+}
+
+main button:not([class*="bg-"]):hover,
+main button[class*="bg-transparent"]:hover {
+  background: var(--brand-soft) !important;
+  color: var(--brand) !important;
+  border-color: var(--brand) !important;
+}
+
+main button:not([class*="bg-"]):active,
+main button[class*="bg-transparent"]:active {
+  background: var(--surface-muted) !important;
+}
+
+main button:not([class*="bg-"]):disabled,
+main button[class*="bg-transparent"]:disabled {
+  background: var(--surface-muted) !important;
+  color: var(--muted) !important;
+  border-color: var(--border) !important;
+  opacity: .58;
+}
+
+/* Links que funcionam como botões também precisam de contraste. */
+main a[class*="border"][class*="px-"]:not([class*="bg-"]) {
+  background: var(--surface-muted);
+  color: var(--foreground);
+  border-color: var(--border-strong);
+}
+
+main a[class*="border"][class*="px-"]:not([class*="bg-"]):hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+/* Mantém o foco bem visível nos dois temas. */
+main button:focus-visible,
+main a[class*="border"][class*="px-"]:focus-visible {
+  outline: 2px solid var(--brand) !important;
+  outline-offset: 2px;
+}
+
+/* Botões neutros legados: evita texto claro sobre fundo claro (e vice-versa). */
+main button[class*="bg-white"],
+main button[class*="bg-gray-50"], main button[class*="bg-gray-100"],
+main button[class*="bg-gray-200"], main button[class*="bg-gray-300"],
+main button[class*="bg-slate-50"], main button[class*="bg-slate-100"],
+main button[class*="bg-slate-200"], main button[class*="bg-zinc-50"],
+main button[class*="bg-zinc-100"], main button[class*="bg-zinc-200"] {
+  background: var(--surface-muted) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+main button[class*="bg-white"]:hover,
+main button[class*="bg-gray-50"]:hover, main button[class*="bg-gray-100"]:hover,
+main button[class*="bg-gray-200"]:hover, main button[class*="bg-gray-300"]:hover,
+main button[class*="bg-slate-50"]:hover, main button[class*="bg-slate-100"]:hover,
+main button[class*="bg-slate-200"]:hover, main button[class*="bg-zinc-50"]:hover,
+main button[class*="bg-zinc-100"]:hover, main button[class*="bg-zinc-200"]:hover {
+  background: var(--brand-soft) !important;
+  color: var(--brand) !important;
+  border-color: var(--brand) !important;
+}
