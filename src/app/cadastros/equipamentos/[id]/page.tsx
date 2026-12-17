@@ -5,11 +5,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useUnidade } from "@/components/UnidadeProvider";
 import { normalizarStatusEquipamento } from "@/lib/status-equipamentos";
+import EtiquetaVisual from "@/components/EtiquetaVisual";
+import { CONFIGURACAO_ETIQUETA_PADRAO, normalizarConfiguracaoEtiqueta, type ConfiguracaoEtiqueta, type DadosEtiqueta } from "@/lib/etiquetas-config";
 
 type Equipamento = {
   id: string; patrimonio: string; tipo: string; fabricante: string; modelo: string;
   numeroSerie: string; localizacao: string; status: string; observacoes: string;
   detalhes: Record<string, unknown>;
+  unidadeId: "CE" | "JP";
 };
 
 const nomes: Record<string, string> = {
@@ -33,6 +36,8 @@ export default function DetalhesEquipamentoPage() {
   const [equipamento, setEquipamento] = useState<Equipamento | null>(null);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(true);
+  const [etiqueta, setEtiqueta] = useState<DadosEtiqueta | null>(null);
+  const [configuracaoEtiqueta, setConfiguracaoEtiqueta] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
   const returnTo = search.get("returnTo");
   const voltar = returnTo && returnTo.startsWith("/") && !returnTo.startsWith("//") ? returnTo : "/equipamentos";
   const editarUrl = useMemo(() => `/cadastros/equipamentos/${encodeURIComponent(params.id)}/editar?returnTo=${encodeURIComponent(voltar)}`, [params.id, voltar]);
@@ -60,6 +65,38 @@ export default function DetalhesEquipamentoPage() {
     return () => { ativo = false; };
   }, [params.id, unidadeAtiva, unidadeCarregada]);
 
+  useEffect(() => {
+    let ativo = true;
+    fetch("/api/etiquetas/configuracao", { cache: "no-store", credentials: "same-origin" })
+      .then(async resposta => {
+        if (!resposta.ok) return;
+        const dados = await resposta.json();
+        if (ativo) setConfiguracaoEtiqueta(normalizarConfiguracaoEtiqueta(dados.configuracao || CONFIGURACAO_ETIQUETA_PADRAO));
+      })
+      .catch(() => { /* Usa o modelo padrão se a configuração não estiver disponível. */ });
+    return () => { ativo = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!equipamento?.unidadeId) return;
+    let ativo = true;
+    setEtiqueta(null);
+    fetch(`/api/etiquetas?unidade=${encodeURIComponent(equipamento.unidadeId)}`, {
+      cache: "no-store",
+      credentials: "same-origin",
+    })
+      .then(async resposta => {
+        if (!resposta.ok) return;
+        const dados = await resposta.json();
+        const encontrada = Array.isArray(dados)
+          ? dados.find((item: DadosEtiqueta) => item.id === equipamento.id)
+          : null;
+        if (ativo && encontrada) setEtiqueta(encontrada);
+      })
+      .catch(() => { /* A etiqueta não bloqueia a consulta dos dados do equipamento. */ });
+    return () => { ativo = false; };
+  }, [equipamento?.id, equipamento?.unidadeId]);
+
   const status = equipamento ? normalizarStatusEquipamento(equipamento.status) : "disponivel";
   const campos = equipamento ? [
     ["Patrimônio", equipamento.patrimonio],
@@ -73,15 +110,15 @@ export default function DetalhesEquipamentoPage() {
   return (
     <main className="min-h-screen bg-gray-100 p-4 sm:p-7 xl:p-9 dark:bg-[#3a3a3f]">
       <div className="mx-auto max-w-5xl space-y-5">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="equipment-details-header flex min-h-[104px] flex-wrap items-center justify-between gap-4 overflow-visible rounded-xl border border-gray-200 px-5 py-4 dark:border-[#505057] sm:px-6">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-700 dark:text-teal-300">Inventário · Detalhes</p>
             <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-950 dark:text-white">{equipamento?.patrimonio || "Detalhes do equipamento"}</h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{equipamento ? nomes[equipamento.tipo] || equipamento.tipo : "Consulte as informações cadastradas."}</p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href={voltar} className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-[#333338] dark:text-gray-200">Voltar</Link>
-            {equipamento && <Link href={editarUrl} className="rounded-lg bg-[#173b5e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0b2545]">Editar equipamento</Link>}
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
+            <Link href={voltar} className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:bg-[#333338] dark:text-gray-200">Voltar</Link>
+            {equipamento && <Link href={editarUrl} className="inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-[#173b5e] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#0b2545]">Editar equipamento</Link>}
           </div>
         </header>
         {carregando && <section className="rounded-2xl border border-gray-200 bg-white p-8 text-sm text-gray-500 shadow-sm dark:border-[#505057] dark:bg-[#1c2a33]">Carregando detalhes...</section>}
@@ -97,6 +134,17 @@ export default function DetalhesEquipamentoPage() {
                 {campos.map(([nome, valor]) => <div key={nome}><dt className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{nome}</dt><dd className="mt-1 break-words text-sm font-medium text-gray-900 dark:text-gray-100">{valor}</dd></div>)}
               </dl>
             </section>
+            {etiqueta && (
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#505057] dark:bg-[#1c2a33] sm:p-7">
+                <div className="mb-5">
+                  <h2 className="text-lg font-bold leading-6 text-gray-900 dark:text-white">Etiqueta do equipamento</h2>
+                  <p className="mt-1 text-sm leading-5 text-gray-500 dark:text-gray-400">Etiqueta QR Code vinculada permanentemente a este equipamento.</p>
+                </div>
+                <div className="overflow-hidden rounded-lg border border-gray-200 bg-white p-2 dark:border-[#505057]">
+                  <EtiquetaVisual item={etiqueta} configuracao={configuracaoEtiqueta} className="mx-auto w-full max-w-[700px]" />
+                </div>
+              </section>
+            )}
             {Object.keys(equipamento.detalhes || {}).length > 0 && (
               <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#505057] dark:bg-[#1c2a33] sm:p-7">
                 <h2 className="mb-5 text-lg font-bold text-gray-900 dark:text-white">Informações técnicas</h2>
