@@ -285,8 +285,8 @@ aside button { color: #f4f5ef; }
   border-radius: 999px;
   font-weight: 700;
 }
-.status-badge--disponivel { background: var(--success-soft) !important; border-color: var(--success) !important; color: var(--success) !important; }
-.status-badge--em-uso { background: var(--info-soft) !important; border-color: var(--info) !important; color: var(--info) !important; }
+.status-badge--em-uso { background: var(--success-soft) !important; border-color: var(--success) !important; color: var(--success) !important; }
+.status-badge--disponivel { background: var(--info-soft) !important; border-color: var(--info) !important; color: var(--info) !important; }
 .status-badge--reserva { background: #f0ebf5 !important; border-color: #8869a5 !important; color: #684b83 !important; }
 .status-badge--em-reparo { background: var(--warning-soft) !important; border-color: var(--warning) !important; color: var(--warning) !important; }
 .status-badge--para-descarte { background: var(--surface-muted) !important; border-color: var(--border-strong) !important; color: var(--muted) !important; }

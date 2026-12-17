@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useUnidade } from "@/components/UnidadeProvider";
-import { normalizarStatusEquipamento } from "@/lib/status-equipamentos";
+import { classeStatusEquipamento, normalizarStatusEquipamento } from "@/lib/status-equipamentos";
 
 export type TipoEquipamento =
   | "chromebook"
@@ -70,17 +70,7 @@ function statusCanonico(status: string): string {
 
 
 function classeStatus(status: string): string {
-  switch (statusCanonico(status)) {
-    case "disponivel":
-      return "status-badge status-badge--disponivel";
-    case "em-uso":
-      return "status-badge status-badge--em-uso";
-    case "reserva":
-      return "status-badge status-badge--reserva";
-    case "para-descarte":
-    default:
-      return "status-badge status-badge--para-descarte";
-  }
+  return classeStatusEquipamento(status);
 }
 
 function nomeStatus(status: string): string {
@@ -299,7 +289,7 @@ export default function EquipamentosLista({
             </h1>
 
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-              Consulte, pesquise e edite os equipamentos em um só lugar.
+              Clique em um equipamento para consultar os detalhes. Use as ações para editar ou excluir.
             </p>
           </div>
 
@@ -511,13 +501,6 @@ export default function EquipamentosLista({
                   </dl>
 
                   <div className="mt-4 grid grid-cols-1 gap-2 border-t border-gray-200 pt-3 dark:border-gray-600">
-                    <Link
-                      href={urlDetalhes(item.id)}
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-flex min-h-10 items-center justify-center rounded-lg border border-blue-300 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-800 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/30 dark:text-blue-200 dark:hover:bg-blue-950/60"
-                    >
-                      Ver detalhes
-                    </Link>
                     <Link href={urlEditar(item.id)} onClick={(e) => e.stopPropagation()} className="inline-flex min-h-10 items-center justify-center rounded-lg border border-gray-300 px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-700">Editar</Link>
                     <button
                       type="button"
