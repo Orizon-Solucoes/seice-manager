@@ -220,7 +220,7 @@ export default function EtiquetasPage() {
                     <input type="checkbox" checked={marcado} onChange={() => alternar(item.id)} className="h-[18px] w-[18px] shrink-0 accent-[#315a7d]" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-semibold text-[#1b2e43] dark:text-[#eef4ed]">{nomeEquipamento(item)}</span>
-                      <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">ID interno {item.idInterno ?? "Pendente"}{item.patrimonio ? ` · Patrimônio ${item.patrimonio}` : ""}</span>
+                      <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">{item.patrimonio ? `Patrimônio ${item.patrimonio}` : "Sem patrimônio"}{item.numeroEtiqueta ? ` · Nº etiqueta ${item.numeroEtiqueta}` : ""}</span>
                     </span>
                     {marcado && <span className="shrink-0 rounded-md bg-[#d4e3ef] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#315a7d] dark:bg-[#425d74] dark:text-[#e6f0f7]">Selecionado</span>}
                   </label>

@@ -6,7 +6,7 @@ import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, nomeTipoEtiqueta, type C
 
 const EXEMPLO = {
   id: "EXEMPLO-001", token: "00000000-0000-4000-8000-000000000001",
-  patrimonio: "CHROME-001", tipo: "chromebook", fabricante: "SAMSUNG",
+  patrimonio: "CHROME-CE-001", numeroEtiqueta: "17", tipo: "chromebook", fabricante: "SAMSUNG",
   modelo: "XE501C13", unidade: "CE" as const, setor: "COORDENAÇÃO",
 };
 
@@ -111,7 +111,7 @@ export default function ConfiguracoesEtiquetasPage() {
           <div className="space-y-5">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
               <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Campos da etiqueta · {nomeTipoEtiqueta(tipoNome)}</h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">O nome é obrigatório. Use as setas para mudar a ordem dos campos.</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">O nome é obrigatório. Você pode ativar todos os campos disponíveis e usar as setas para mudar a ordem de impressão.</p>
               <div className="mt-4 space-y-2">
                 {CAMPOS_ETIQUETA.map(campo => {
                   const ativo = camposAtivos.includes(campo.id);
@@ -130,7 +130,7 @@ export default function ConfiguracoesEtiquetasPage() {
             </section>
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
               <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Prévia em tempo real</h2>
-              <p className="mt-1 mb-4 text-sm text-slate-500 dark:text-slate-400">Modelo aproximado no tamanho físico de 7 × 4 cm.</p>
+              <p className="mt-1 mb-4 text-sm text-slate-500 dark:text-slate-400">Modelo aproximado no tamanho físico de 63,5 × 38,1 mm.</p>
               <div className="rounded-xl bg-slate-100 p-3 dark:bg-[#202a34]"><EtiquetaVisual item={exemplo} configuracao={{ ...padrao, campos: camposAtivos }} /></div>
               <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">O rodapé, QR Code, cores e dimensões permanecem iguais em todos os modelos.</p>
             </section>

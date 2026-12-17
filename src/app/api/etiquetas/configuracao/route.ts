@@ -36,6 +36,19 @@ export async function GET() {
     const [tiposRows] = await pool.execute<(RowDataPacket & { tipo: string })[]>(
       "SELECT DISTINCT tipo FROM equipamentos WHERE tipo IS NOT NULL AND TRIM(tipo) <> '' ORDER BY tipo",
     );
+    const tiposConhecidos = [
+      { id: "chromebook", nome: "Chromebook" },
+      { id: "notebook", nome: "Notebook" },
+      { id: "projetor", nome: "Projetor" },
+      { id: "catraca", nome: "Catraca" },
+      { id: "impressora", nome: "Impressora" },
+      { id: "access-point", nome: "Access Point" },
+    ];
+    const mapaTipos = new Map(tiposConhecidos.map(tipo => [tipo.id, tipo]));
+    for (const row of tiposRows) {
+      const id = normalizarTipo(row.tipo);
+      if (!mapaTipos.has(id)) mapaTipos.set(id, { id, nome: row.tipo });
+    }
     const [configRows] = await pool.execute<(RowDataPacket & { tipo: string; campos: unknown })[]>(
       "SELECT tipo, campos FROM configuracao_etiquetas_tipos",
     );
@@ -49,7 +62,7 @@ export async function GET() {
 
     return NextResponse.json({
       configuracao: normalizarConfiguracaoEtiqueta({ campos: camposPadrao, rodape: padrao?.rodape }),
-      tipos: tiposRows.map(row => ({ id: normalizarTipo(row.tipo), nome: row.tipo })),
+      tipos: Array.from(mapaTipos.values()),
       configuracoesPorTipo,
       migracaoPendente: false,
     }, { headers: { "Cache-Control": "no-store" } });
