@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import type { PoolConnection, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import { NextResponse } from "next/server";
 import { pool } from "@/lib/db";
+import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 import {
   obterUsuarioAutenticado,
   type UsuarioAutenticado,
@@ -20,14 +21,7 @@ const TIPOS = [
   "access-point",
 ] as const;
 
-const STATUS = [
-  "disponivel",
-  "em-uso",
-  "em-reparo",
-  "reserva",
-  "inativo",
-  "para-descarte",
-] as const;
+const STATUS = STATUS_EQUIPAMENTOS.map((item) => item.value);
 
 const UNIDADES = ["CE", "JP"] as const;
 
@@ -368,11 +362,7 @@ export async function POST(request: Request) {
       return erroJson("Selecione um tipo de equipamento válido.", 400);
     }
 
-    const statusChromebook = ["em-uso", "disponivel", "reserva", "para-descarte"];
-    if (
-      !STATUS.includes(status as StatusEquipamento) ||
-      (tipo === "chromebook" && !statusChromebook.includes(status))
-    ) {
+    if (!STATUS.includes(status as StatusEquipamento)) {
       return erroJson("Selecione um status válido para este equipamento.", 400);
     }
 
