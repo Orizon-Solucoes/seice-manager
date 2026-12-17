@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useUnidade } from "@/components/UnidadeProvider";
+import { normalizarStatusEquipamento } from "@/lib/status-equipamentos";
 
 export type TipoEquipamento =
   | "chromebook"
@@ -60,7 +61,81 @@ const STATUS: Record<string, string> = {
   disponivel: "Disponível",
   "em-uso": "Em uso",
   reserva: "Reserva",
-  "em-reparo": "Em reparo",
+  "para-descarte": "Para descarte",
+};
+
+function normalizarStatus(status: string): string {
+  return status
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[\s_]+/g, "-");
+}
+
+function statusCanonico(status: string): string {\n  return normalizarStatusEquipamento(status);\n}se client";
+
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useUnidade } from "@/components/UnidadeProvider";
+import { normalizarStatusEquipamento } from "@/lib/status-equipamentos";
+
+export type TipoEquipamento =
+  | "chromebook"
+  | "notebook"
+  | "projetor"
+  | "catraca"
+  | "impressora"
+  | "access-point";
+
+type Equipamento = {
+  id: string;
+  idInterno: number | null;
+  patrimonio: string;
+  tipo: TipoEquipamento;
+  fabricante: string;
+  modelo: string;
+  numeroSerie: string;
+  localizacao: string;
+  status: string;
+  observacoes: string;
+  detalhes: Record<string, unknown>;
+};
+
+const NOMES: Record<TipoEquipamento, string> = {
+  chromebook: "Chromebook",
+  notebook: "Notebook",
+  projetor: "Projetor",
+  catraca: "Catraca",
+  impressora: "Impressora",
+  "access-point": "Access Point",
+};
+
+const PLURAIS: Record<TipoEquipamento, string> = {
+  chromebook: "Chromebooks",
+  notebook: "Notebooks",
+  projetor: "Projetores",
+  catraca: "Catracas",
+  impressora: "Impressoras",
+  "access-point": "Access Points",
+};
+
+function numeroEquipamento(item: Equipamento): string {
+  const identificador = item.patrimonio || item.id;
+  const sufixo = identificador.slice(identificador.lastIndexOf("-") + 1);
+  const numero = Number(sufixo);
+  return sufixo && Number.isFinite(numero) ? String(numero) : identificador;
+}
+
+function mostrarNumeroNoNome(tipo: TipoEquipamento): boolean {
+  return tipo === "notebook" || tipo === "projetor" || tipo === "impressora";
+}
+
+const STATUS: Record<string, string> = {
+  disponivel: "Disponível",
+  "em-uso": "Em uso",
+  reserva: "Reserva",
   "para-descarte": "Para descarte",
 };
 
@@ -299,7 +374,7 @@ export default function EquipamentosLista({
     ["disponivel", "em-uso", "reserva"].includes(statusCanonico(item.status)),
   ).length;
   const precisamAtencao = equipamentosDaTela.filter((item) =>
-    ["em-reparo", "para-descarte"].includes(statusCanonico(item.status)),
+    ["para-descarte"].includes(statusCanonico(item.status)),
   ).length;
 
   const titulo = tipoFiltro ? PLURAIS[tipoFiltro] : "Todos os equipamentos";
@@ -343,7 +418,7 @@ export default function EquipamentosLista({
               descricao: "Total registrado nesta unidade",
             },
             {
-              titulo: "Status OK",
+              titulo: "Situação regular",
               valor: equipamentosOk,
               descricao: "Disponíveis, em uso ou reserva",
             },
