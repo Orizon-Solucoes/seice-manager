@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUnidade } from "@/components/UnidadeProvider";
+import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 
 const TIPOS = [
   {
@@ -345,23 +346,8 @@ export default function CadastroPage() {
                   value={status}
                   onChange={(event) => setStatus(event.target.value)}
                 >
-                  {(tipo === "chromebook"
-                    ? [
-                        ["em-uso", "Em uso"],
-                        ["disponivel", "Disponível"],
-                        ["reserva", "Reserva"],
-                        ["para-descarte", "Para descarte"],
-                      ]
-                    : [
-                        ["disponivel", "Disponível"],
-                        ["em-uso", "Em uso"],
-                        ["em-reparo", "Em reparo"],
-                        ["reserva", "Reserva"],
-                        ["inativo", "Inativo"],
-                        ["para-descarte", "Para descarte"],
-                      ]
-                  ).map(([valor, nome]) => (
-                    <option key={valor} value={valor}>{nome}</option>
+                  {STATUS_EQUIPAMENTOS.map((item) => (
+                    <option key={item.value} value={item.value}>{item.label}</option>
                   ))}
                 </select>
               </div>
