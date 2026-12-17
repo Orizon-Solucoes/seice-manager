@@ -13,7 +13,7 @@ export const CONFIGURACAO_ETIQUETA_PADRAO: ConfiguracaoEtiqueta = { campos: ["no
 export function normalizarTipoEtiqueta(tipo: string) { return tipo.trim().toLowerCase().replace(/\s+/g, "-"); }
 export function nomeTipoEtiqueta(tipo: string) { return tipo.replace(/[-_]/g, " ").replace(/\b\w/g, letra => letra.toUpperCase()); }
 const NOMES_TIPOS: Record<string, string> = { chromebook: "CHROMEBOOK", notebook: "NOTEBOOK", projetor: "PROJETOR", catraca: "CATRACA", impressora: "IMPRESSORA", "access-point": "ACCESS POINT" };
-export type DadosEtiqueta = { id: string; token: string; patrimonio?: string; tipo: string; fabricante?: string; modelo?: string; unidade: "CE" | "JP"; setor?: string };
+export type DadosEtiqueta = { id: string; token: string; patrimonio?: string; numeroEtiqueta?: string; tipo: string; fabricante?: string; modelo?: string; unidade: "CE" | "JP"; setor?: string };
 export function normalizarConfiguracaoEtiqueta(valor: unknown): ConfiguracaoEtiqueta {
   if (!valor || typeof valor !== "object" || Array.isArray(valor)) return CONFIGURACAO_ETIQUETA_PADRAO;
   const entrada = valor as Record<string, unknown>;
