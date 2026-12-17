@@ -64,105 +64,10 @@ const STATUS: Record<string, string> = {
   "para-descarte": "Para descarte",
 };
 
-function normalizarStatus(status: string): string {
-  return status
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/[\s_]+/g, "-");
-}
-
-function statusCanonico(status: string): string {\n  return normalizarStatusEquipamento(status);\n}se client";
-
-import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import { useUnidade } from "@/components/UnidadeProvider";
-import { normalizarStatusEquipamento } from "@/lib/status-equipamentos";
-
-export type TipoEquipamento =
-  | "chromebook"
-  | "notebook"
-  | "projetor"
-  | "catraca"
-  | "impressora"
-  | "access-point";
-
-type Equipamento = {
-  id: string;
-  idInterno: number | null;
-  patrimonio: string;
-  tipo: TipoEquipamento;
-  fabricante: string;
-  modelo: string;
-  numeroSerie: string;
-  localizacao: string;
-  status: string;
-  observacoes: string;
-  detalhes: Record<string, unknown>;
-};
-
-const NOMES: Record<TipoEquipamento, string> = {
-  chromebook: "Chromebook",
-  notebook: "Notebook",
-  projetor: "Projetor",
-  catraca: "Catraca",
-  impressora: "Impressora",
-  "access-point": "Access Point",
-};
-
-const PLURAIS: Record<TipoEquipamento, string> = {
-  chromebook: "Chromebooks",
-  notebook: "Notebooks",
-  projetor: "Projetores",
-  catraca: "Catracas",
-  impressora: "Impressoras",
-  "access-point": "Access Points",
-};
-
-function numeroEquipamento(item: Equipamento): string {
-  const identificador = item.patrimonio || item.id;
-  const sufixo = identificador.slice(identificador.lastIndexOf("-") + 1);
-  const numero = Number(sufixo);
-  return sufixo && Number.isFinite(numero) ? String(numero) : identificador;
-}
-
-function mostrarNumeroNoNome(tipo: TipoEquipamento): boolean {
-  return tipo === "notebook" || tipo === "projetor" || tipo === "impressora";
-}
-
-const STATUS: Record<string, string> = {
-  disponivel: "Disponível",
-  "em-uso": "Em uso",
-  reserva: "Reserva",
-  "para-descarte": "Para descarte",
-};
-
-function normalizarStatus(status: string): string {
-  return status
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim()
-    .replace(/[\s_]+/g, "-");
-}
-
 function statusCanonico(status: string): string {
-  const normalizado = normalizarStatus(status);
-
-  if (normalizado === "disponivel") return "disponivel";
-  if (["em-uso", "uso"].includes(normalizado)) return "em-uso";
-  if (["reserva", "reservado", "reservada"].includes(normalizado)) return "reserva";
-  if (["em-reparo", "reparo", "em-manutencao", "manutencao"].includes(normalizado)) {
-    return "em-reparo";
-  }
-  if (["para-descarte", "retirada-de-pecas", "inativo"].includes(normalizado)) {
-    return "para-descarte";
-  }
-
-  return normalizado;
+  return normalizarStatusEquipamento(status);
 }
+
 
 function classeStatus(status: string): string {
   switch (statusCanonico(status)) {
@@ -172,8 +77,6 @@ function classeStatus(status: string): string {
       return "status-badge status-badge--em-uso";
     case "reserva":
       return "status-badge status-badge--reserva";
-    case "em-reparo":
-      return "status-badge status-badge--em-reparo";
     case "para-descarte":
     default:
       return "status-badge status-badge--para-descarte";
@@ -423,9 +326,9 @@ export default function EquipamentosLista({
               descricao: "Disponíveis, em uso ou reserva",
             },
             {
-              titulo: "Precisam de atenção",
+              titulo: "Para descarte",
               valor: precisamAtencao,
-              descricao: "Em reparo ou destinados à baixa",
+              descricao: "Equipamentos destinados à baixa",
             },
           ].map((card) => (
             <article
