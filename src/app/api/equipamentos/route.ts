@@ -196,6 +196,7 @@ function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
     localizacao: row.localizacao ?? "",
     status: normalizarStatusEquipamento(row.status),
     observacoes: administrador ? row.observacoes ?? "" : "",
+    mac: administrador ? row.mac_address ?? "" : "",
     detalhes,
     unidadeId: row.unidade_id,
     criadoEm: row.created_at,
