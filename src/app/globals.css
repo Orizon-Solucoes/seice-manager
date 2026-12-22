@@ -1470,3 +1470,14 @@ main .status-badge.status-badge--disponivel {
   border-color: #8DA9C4 !important;
   color: #8DA9C4 !important;
 }
+
+
+/* Cabeçalho simples da tela de APs: não aplicar o cartão global de páginas. */
+main > div > header.page-header-plain {
+  position: static !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
