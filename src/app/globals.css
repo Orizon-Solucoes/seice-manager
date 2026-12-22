@@ -1481,3 +1481,313 @@ main > div > header.page-header-plain {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* ==========================================================================
+   IDENTIDADE VISUAL OFICIAL — GRAFITE, CINZA E AZUL TECNOLÓGICO
+   Aplicação transversal aos módulos, autenticação, navegação e componentes.
+   ========================================================================== */
+:root:not(.dark) {
+  color-scheme: light;
+  --background: #F4F5F6;
+  --foreground: #252B33;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-muted: #E5E8EB;
+  --border: #D9DEE3;
+  --border-strong: #BCC6D0;
+  --muted: #626D78;
+  --sidebar: #F4F5F6;
+  --sidebar-foreground: #252B33;
+  --brand: #426B91;
+  --brand-strong: #52799E;
+  --brand-soft: #E5E8EB;
+  --brand-ink: #FFFFFF;
+  --info: #426B91;
+  --info-soft: #E5E8EB;
+  --success: #28734A;
+  --success-soft: #E8F4EB;
+  --warning: #956515;
+  --warning-soft: #FFF3D7;
+  --danger: #B43C36;
+  --danger-soft: #FCEBEA;
+  --shadow-card: 0 1px 3px rgb(37 43 51 / .045), 0 5px 16px rgb(37 43 51 / .035);
+  --shadow-float: 0 18px 50px rgb(37 43 51 / .16);
+}
+.dark {
+  color-scheme: dark;
+  --background: #292929;
+  --foreground: #F0F2F5;
+  --surface: #303030;
+  --surface-raised: #353535;
+  --surface-muted: #353535;
+  --border: #454545;
+  --border-strong: #5A5A5A;
+  --muted: #B5BEC8;
+  --sidebar: #292929;
+  --sidebar-foreground: #F0F2F5;
+  --brand: #79A6D2;
+  --brand-strong: #A5C5E4;
+  --brand-soft: #353535;
+  --brand-ink: #202832;
+  --info: #A5C5E4;
+  --info-soft: #353535;
+  --success: #8AC49B;
+  --success-soft: #243B2B;
+  --warning: #E5BD69;
+  --warning-soft: #40351E;
+  --danger: #ED9B95;
+  --danger-soft: #432725;
+  --shadow-card: 0 2px 8px rgb(0 0 0 / .18), 0 8px 24px rgb(0 0 0 / .12);
+  --shadow-float: 0 18px 50px rgb(0 0 0 / .4);
+}
+
+/* Base e superfícies compartilhadas por todas as rotas. */
+html, body { background: var(--background) !important; color: var(--foreground) !important; }
+body { color-scheme: inherit; }
+main { background-color: var(--background) !important; color: var(--foreground) !important; }
+main [class~="bg-white"],
+main [class*="bg-[#"],
+main [class*="dark:bg-[#"] {
+  background-color: var(--surface) !important;
+}
+main [class*="bg-gray-50"], main [class*="bg-gray-100"],
+main [class*="bg-slate-50"], main [class*="bg-zinc-50"] {
+  background-color: var(--background) !important;
+}
+main [class*="bg-gray-200"], main [class*="bg-gray-300"],
+main [class*="bg-slate-100"], main [class*="bg-zinc-100"] {
+  background-color: var(--surface-muted) !important;
+}
+.dark main [class*="dark:bg-gray-50"], .dark main [class*="dark:bg-gray-100"],
+.dark main [class*="dark:bg-gray-200"], .dark main [class*="dark:bg-gray-700"],
+.dark main [class*="dark:bg-gray-800"], .dark main [class*="dark:bg-slate-800"],
+.dark main [class*="dark:bg-[#"] {
+  background-color: var(--surface) !important;
+}
+main article, main section.rounded-xl, main section.rounded-2xl,
+main [class*="rounded-xl"][class*="border"],
+main [class*="rounded-2xl"][class*="border"] {
+  border-color: var(--border) !important;
+}
+main article, main section.rounded-xl, main section.rounded-2xl {
+  box-shadow: var(--shadow-card);
+}
+main [class*="text-gray-950"], main [class*="text-gray-900"],
+main [class*="text-gray-800"], main [class*="text-gray-700"],
+main [class*="text-slate-950"], main [class*="text-slate-900"],
+main [class*="text-slate-800"], main [class*="text-slate-700"] {
+  color: var(--foreground) !important;
+}
+main [class*="text-gray-600"], main [class*="text-gray-500"],
+main [class*="text-slate-600"], main [class*="text-slate-500"] {
+  color: var(--muted) !important;
+}
+.dark main [class*="dark:text-gray-100"], .dark main [class*="dark:text-white"],
+.dark main [class*="dark:text-gray-200"] { color: var(--foreground) !important; }
+.dark main [class*="dark:text-gray-400"], .dark main [class*="dark:text-gray-300"] {
+  color: var(--muted) !important;
+}
+
+/* Azul institucional em ações, links de destaque e estados de foco. */
+main button[class*="bg-amber-"], main button[class*="bg-yellow-"],
+main a[class*="bg-amber-"], main a[class*="bg-yellow-"],
+main button[class*="bg-gradient"], main a[class*="bg-gradient"],
+main button[class*="bg-blue-"], main a[class*="bg-blue-"],
+main button[class*="bg-teal-"], main a[class*="bg-teal-"],
+main button[class*="bg-sky-"], main a[class*="bg-sky-"] {
+  background: var(--brand) !important;
+  color: var(--brand-ink) !important;
+  border-color: var(--brand) !important;
+  box-shadow: none !important;
+}
+main button[class*="bg-amber-"]:hover, main button[class*="bg-yellow-"]:hover,
+main a[class*="bg-amber-"]:hover, main a[class*="bg-yellow-"]:hover,
+main button[class*="bg-blue-"]:hover, main a[class*="bg-blue-"]:hover,
+main button[class*="bg-teal-"]:hover, main a[class*="bg-teal-"]:hover,
+main button[class*="bg-sky-"]:hover, main a[class*="bg-sky-"]:hover {
+  background: var(--brand-strong) !important;
+  color: var(--brand-ink) !important;
+}
+main button[class*="bg-gray-900"], main a[class*="bg-gray-900"],
+main button[class*="bg-black"], main a[class*="bg-black"] {
+  background: var(--brand) !important;
+  color: var(--brand-ink) !important;
+  border-color: var(--brand) !important;
+}
+.dark main button[class*="bg-white"], .dark main a[class*="bg-white"] {
+  background: var(--brand) !important;
+  color: var(--brand-ink) !important;
+  border-color: var(--brand) !important;
+}
+main button[class*="bg-red-"], main a[class*="bg-red-"],
+main button[class*="bg-rose-"], main a[class*="bg-rose-"] {
+  background: var(--danger) !important;
+  color: #FFFFFF !important;
+  border-color: var(--danger) !important;
+}
+main button[class*="bg-green-"], main button[class*="bg-emerald-"],
+main a[class*="bg-green-"], main a[class*="bg-emerald-"] {
+  background: var(--success) !important;
+  color: #FFFFFF !important;
+  border-color: var(--success) !important;
+}
+main [class*="text-blue-"], main [class*="text-sky-"],
+main [class*="text-teal-"], main [class*="text-cyan-"] { color: var(--brand) !important; }
+main [class*="border-blue-"], main [class*="border-sky-"],
+main [class*="border-teal-"], main [class*="border-cyan-"] { border-color: var(--border-strong) !important; }
+main [class*="bg-blue-"]:not(button):not(a),
+main [class*="bg-sky-"]:not(button):not(a),
+main [class*="bg-teal-"]:not(button):not(a),
+main [class*="bg-cyan-"]:not(button):not(a) {
+  background-color: var(--brand-soft) !important;
+  background-image: none !important;
+}
+main [class*="bg-amber-"]:not(button):not(a),
+main [class*="bg-yellow-"]:not(button):not(a) {
+  background-color: var(--warning-soft) !important;
+  background-image: none !important;
+}
+
+/* Campos, tabelas e acessibilidade. */
+main input, main select, main textarea {
+  background-color: var(--surface) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border-strong) !important;
+}
+main input:focus, main select:focus, main textarea:focus {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent) !important;
+}
+main button:focus-visible, main a:focus-visible,
+main input:focus-visible, main select:focus-visible, main textarea:focus-visible {
+  outline-color: var(--brand) !important;
+}
+main thead { background: var(--surface-muted) !important; color: var(--muted) !important; }
+main th, main td, main tr { border-color: var(--border) !important; }
+main tbody tr:hover { background-color: var(--surface-muted) !important; }
+
+/* Sidebar: mesmo grafite/cinza/azul nos dois temas, sem mexer em dimensões. */
+aside#navegacao-principal {
+  background: var(--sidebar) !important;
+  color: var(--sidebar-foreground) !important;
+  border-color: var(--border) !important;
+  box-shadow: 3px 0 18px rgb(0 0 0 / .045) !important;
+}
+aside#navegacao-principal > div:first-child,
+aside#navegacao-principal > div:last-child {
+  background: var(--sidebar) !important;
+  border-color: var(--border) !important;
+}
+aside#navegacao-principal > div:first-child h1,
+aside#navegacao-principal > div:last-child p:first-child {
+  color: var(--foreground) !important;
+}
+aside#navegacao-principal > div:first-child p,
+aside#navegacao-principal label,
+aside#navegacao-principal nav section > p,
+aside#navegacao-principal > div:last-child p:nth-child(2) {
+  color: var(--muted) !important;
+}
+aside#navegacao-principal nav a { color: var(--muted) !important; }
+aside#navegacao-principal nav a:hover {
+  background: var(--surface-muted) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+aside#navegacao-principal nav a[aria-current="page"] {
+  background: var(--brand-soft) !important;
+  color: var(--brand) !important;
+  border-color: color-mix(in srgb, var(--brand) 28%, var(--border)) !important;
+  box-shadow: none !important;
+}
+aside#navegacao-principal nav a[aria-current="page"] > span:first-child,
+aside#navegacao-principal nav a[aria-current="page"] > span:last-child {
+  color: var(--brand) !important;
+  background: color-mix(in srgb, var(--brand) 14%, transparent) !important;
+}
+aside#navegacao-principal nav a[aria-current="page"]::before { background: var(--brand) !important; }
+aside#navegacao-principal select,
+aside#navegacao-principal > div:last-child > div:first-child,
+aside#navegacao-principal > div:last-child button {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+aside#navegacao-principal > div:last-child > div:first-child > div:first-child {
+  background: var(--brand-soft) !important;
+  color: var(--brand) !important;
+}
+aside#navegacao-principal > div:last-child a,
+aside#navegacao-principal > div:last-child button {
+  color: var(--foreground) !important;
+}
+aside#navegacao-principal > div:last-child a:hover,
+aside#navegacao-principal > div:last-child button:hover {
+  background: var(--surface-muted) !important;
+  border-color: var(--brand) !important;
+}
+
+/* Tela de login, que não usa o shell administrativo. */
+.seice-login, .seice-login-v2 {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+.seice-login-v2 > section {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+.seice-login-v2 header {
+  background: var(--surface-muted) !important;
+  border-color: var(--border) !important;
+}
+.seice-login-v2 header h1,
+.seice-login-v2 form h2,
+.seice-login-v2 form label span { color: var(--foreground) !important; }
+.seice-login-v2 header p,
+.seice-login-v2 form p { color: var(--muted) !important; }
+.seice-login-v2 input {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border-strong) !important;
+}
+.seice-login-v2 button[type="submit"] {
+  background: var(--brand) !important;
+  color: var(--brand-ink) !important;
+  border-color: var(--brand) !important;
+}
+.seice-login-v2 button[type="submit"]:hover { background: var(--brand-strong) !important; }
+
+/* Mensagens e badges semânticos preservam leitura e significado. */
+[role="alert"] {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border)) !important;
+  background-color: var(--danger-soft) !important;
+  color: var(--danger) !important;
+}
+main .status-badge--disponivel {
+  background: var(--brand-soft) !important;
+  border-color: var(--brand) !important;
+  color: var(--brand) !important;
+}
+main .status-badge--reserva {
+  background: var(--surface-muted) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--foreground) !important;
+}
+main .status-badge--para-descarte {
+  background: var(--surface-muted) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--muted) !important;
+}
+
+/* Mantém o cabeçalho dos APs sem cartão, mesmo com as regras globais. */
+main > div > header.page-header-plain {
+  position: static !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
