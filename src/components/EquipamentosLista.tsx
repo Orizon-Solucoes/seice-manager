@@ -417,13 +417,7 @@ export default function EquipamentosLista({
                         {NOMES[item.tipo]}
                       </p>
                       <h2 className="equipment-identity break-words">
-                        {item.tipo === "access-point"
-                          ? `Access Point${item.detalhes?.bloco ? ` — ${String(item.detalhes.bloco)}` : ""}`
-                          : item.tipo === "chromebook"
-                          ? (item.patrimonio || item.id).replace(/^CHROME-/i, "Chrome-")
-                          : mostrarNumeroNoNome(item.tipo)
-                            ? `${NOMES[item.tipo]} - ${numeroEquipamento(item)}`
-                            : item.patrimonio || item.id}
+                        {item.patrimonio || item.id}
                       </h2>
                       {item.tipo === "chromebook" && (
                         <p className="mt-1 text-sm font-medium text-gray-700 dark:text-gray-200">
@@ -603,13 +597,7 @@ export default function EquipamentosLista({
                         <>
                           <td className={td}>
                             <p className="font-semibold text-gray-900 dark:text-gray-100">
-                              {item.tipo === "access-point"
-                                ? `Access Point${item.detalhes?.bloco ? ` — ${String(item.detalhes.bloco)}` : ""}`
-                                : item.tipo === "chromebook"
-                                ? (item.patrimonio || item.id).replace(/^CHROME-/i, "Chrome-")
-                                : mostrarNumeroNoNome(item.tipo)
-                                  ? `${NOMES[item.tipo]} - ${numeroEquipamento(item)}`
-                                  : NOMES[item.tipo]}
+                              {item.patrimonio || item.id}
                             </p>
 
                             {item.tipo === "chromebook" && (
