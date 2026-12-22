@@ -2,7 +2,6 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import ThemeToggle from "@/components/ThemeToggle";
 import { useUnidade, type UnidadeId } from "@/components/UnidadeProvider";
@@ -87,26 +86,28 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
 
   return (
     <aside id="navegacao-principal" aria-label="Menu principal" className={"fixed inset-y-0 left-0 z-50 flex h-dvh w-60 flex-col border-r transition-transform duration-200 md:translate-x-0 " + (mobileOpen ? "translate-x-0" : "-translate-x-full")}>
-      <div className="border-b px-5 py-5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-sm">
-            <Image src="/logoseice.PNG" alt="Colégio SEICE" width={72} height={48} priority className="h-full w-full object-contain" />
+      <div className="border-b px-4 py-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5">
+            <img src="/logoseice.PNG" alt="Logo do Colégio SEICE" width={64} height={44} className="block h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-[15px] font-extrabold tracking-tight">SEICE Manager</h1>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[.13em]">Gestão de tecnologia</p>
+            <h1 className="truncate text-[14px] font-bold tracking-tight">SEICE Manager</h1>
+            <p className="mt-1 truncate text-[10px] font-medium tracking-wide opacity-65">Gestão de tecnologia</p>
           </div>
         </div>
       </div>
 
-      {podeAlternarUnidade && <div className="border-b px-4 py-4">
-        <label htmlFor="seletor-unidade" className="mb-2 block px-1 text-[10px] font-bold uppercase tracking-[.13em]">Unidade ativa</label>
-        <select id="seletor-unidade" value={unidadeAtiva} onChange={event => trocarUnidade(event.target.value)} disabled={!unidadeCarregada} className="min-h-10 w-full rounded-lg px-3 py-2 text-xs font-semibold outline-none transition disabled:cursor-wait disabled:opacity-60">
-          <option className="text-black" value="CE">Campos Elíseos (CE)</option>
-          <option className="text-black" value="JP">Jardim Primavera (JP)</option>
-        </select>
+      {podeAlternarUnidade && <div className="border-b px-4 py-3">
+        <label htmlFor="seletor-unidade" className="mb-2 block px-1 text-[10px] font-semibold uppercase tracking-wider opacity-60">Unidade ativa</label>
+        <div className="relative">
+          <select id="seletor-unidade" value={unidadeAtiva} onChange={event => trocarUnidade(event.target.value)} disabled={!unidadeCarregada} className="min-h-10 w-full appearance-none rounded-lg border border-black/10 bg-black/[0.03] px-3 pr-9 text-xs font-semibold outline-none transition hover:bg-black/[0.06] focus:border-blue-500 focus:ring-2 focus:ring-blue-500/15 disabled:cursor-wait disabled:opacity-60 dark:border-white/10 dark:bg-white/[0.04] dark:hover:bg-white/[0.07]">
+            <option className="text-black" value="CE">Campos Elíseos (CE)</option>
+            <option className="text-black" value="JP">Jardim Primavera (JP)</option>
+          </select>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 opacity-60"><path d="m7 10 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </div>
       </div>}
-
       <nav aria-label="Navegação principal" className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-4">
         {grupos.map(grupo => <section key={grupo.titulo} aria-label={grupo.titulo}>
           <p className="mb-2 px-2 text-[10px] font-bold uppercase tracking-[.14em]">{grupo.titulo}</p>
@@ -129,12 +130,12 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
           </div>
         </div>
         {erro && <p role="alert" className="mb-2 rounded-lg px-3 py-2 text-xs">{erro}</p>}
-        <div className="grid grid-cols-2 gap-2">
-          <Link href="/conta/senha" onClick={onClose} className="flex h-9 items-center justify-center gap-2 rounded-lg border text-[11px] font-semibold transition">
-            <Icone nome="key" /> Senha
+        <div className="space-y-1">
+          <Link href="/conta/senha" onClick={onClose} className="flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-xs font-medium opacity-80 transition hover:bg-black/[0.05] hover:opacity-100 dark:hover:bg-white/[0.06]">
+            <Icone nome="key" /> Alterar senha
           </Link>
-          <button type="button" onClick={sair} disabled={saindo} title="Sair da conta" className="flex h-9 items-center justify-center gap-2 rounded-lg border text-[11px] font-semibold transition disabled:opacity-50">
-            <Icone nome="logout" /> {saindo ? "Saindo..." : "Sair"}
+          <button type="button" onClick={sair} disabled={saindo} title="Sair da conta" className="flex min-h-9 w-full items-center gap-2.5 rounded-lg px-3 text-xs font-medium opacity-80 transition hover:bg-black/[0.05] hover:opacity-100 disabled:opacity-50 dark:hover:bg-white/[0.06]">
+            <Icone nome="logout" /> {saindo ? "Saindo..." : "Sair da conta"}
           </button>
         </div>
         <div className="mt-2"><ThemeToggle /></div>
