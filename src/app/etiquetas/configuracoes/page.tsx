@@ -9,8 +9,8 @@ type EquipamentoCadastro = { id: string; idInterno: number; patrimonio: string; 
 type CampoDisponivel = { id: CampoEtiquetaId; label: string; descricao: string };
 const TOKEN_PREVIA = "00000000-0000-4000-8000-000000000001";
 function textoCampo(valor: unknown): string { return valor === null || valor === undefined || typeof valor === "object" ? "" : String(valor).trim(); }
-function chaveNormalizada(chave: string): string { return chave.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/([a-z0-9])([A-Z])/g, "$1$2").replace(/[^a-zA-Z0-9]/g, "").toLowerCase(); }
-function rotuloDetalhe(chave: string): string { return chave.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").replace(/\\s+/g, " ").trim().replace(/\\b\\w/g, letra => letra.toUpperCase()); }
+function chaveNormalizada(chave: string): string { return chave.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/([a-z0-9])([A-Z])/g, "$1$2").replace(/[^a-zA-Z0-9]/g, "").toLowerCase(); }
+function rotuloDetalhe(chave: string): string { return chave.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, letra => letra.toUpperCase()); }
 const CAMPOS_PADRAO_EQUIVALENTES: Record<string, string> = {
   nome: "nome", nomeequipamento: "nome", patrimonio: "patrimonio", numeropatrimonio: "patrimonio",
   numeroetiqueta: "numeroEtiqueta", numerochromebook: "numeroEtiqueta",
@@ -77,7 +77,7 @@ export default function ConfiguracoesEtiquetasPage() {
     }).map(campo => ({ id: campo.id, label: campo.label, descricao: campo.descricao }));
     const chaves = new Set<string>();
     equipamentosTipo.forEach(item => Object.keys(item.detalhes || {}).forEach(chave => chaves.add(chave)));
-    const equivalentesFixos = new Set(fixos.map(campo => campo.id));
+    const equivalentesFixos = new Set<string>(fixos.map(campo => campo.id));
     const dinamicos = Array.from(chaves)
       .filter(chave => !CAMPOS_PADRAO_EQUIVALENTES[chaveNormalizada(chave)] || !equivalentesFixos.has(CAMPOS_PADRAO_EQUIVALENTES[chaveNormalizada(chave)]))
       .sort((a, b) => a.localeCompare(b, "pt-BR"))
