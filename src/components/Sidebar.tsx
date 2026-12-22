@@ -87,14 +87,14 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
 
   return (
     <aside id="navegacao-principal" aria-label="Menu principal" className={"fixed inset-y-0 left-0 z-50 flex h-dvh w-60 flex-col border-r transition-transform duration-200 md:translate-x-0 " + (mobileOpen ? "translate-x-0" : "-translate-x-full")}>
-      <div className="border-b px-5 py-5">
+      <div className="border-b px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1 shadow-sm">
-            <Image src="/logoseice.PNG" alt="Colégio SEICE" width={72} height={48} priority className="h-full w-full object-contain" />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
+            <Image src="/logoseice.PNG" alt="Logo do Colégio SEICE" width={72} height={48} priority className="h-full w-full object-contain" />
           </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-[15px] font-extrabold tracking-tight">SEICE Manager</h1>
-            <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[.13em]">Gestão de tecnologia</p>
+          <div className="min-w-0 flex-1">
+            <p className="whitespace-nowrap text-[14px] font-extrabold leading-tight tracking-[-.035em] text-white">SEICE Manager</p>
+            <p className="mt-1 whitespace-nowrap text-[9px] font-semibold uppercase leading-none tracking-[.07em] text-white/60">Gestão de tecnologia</p>
           </div>
         </div>
       </div>
@@ -130,10 +130,10 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
         </div>
         {erro && <p role="alert" className="mb-2 rounded-lg px-3 py-2 text-xs">{erro}</p>}
         <div className="grid grid-cols-2 gap-2">
-          <Link href="/conta/senha" onClick={onClose} className="flex h-9 items-center justify-center gap-2 rounded-lg border text-[11px] font-semibold transition">
+          <Link href="/conta/senha" onClick={onClose} className="flex h-9 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 text-[11px] font-semibold text-white/80 transition hover:border-white/25 hover:bg-white/10 hover:text-white">
             <Icone nome="key" /> Senha
           </Link>
-          <button type="button" onClick={sair} disabled={saindo} title="Sair da conta" className="flex h-9 items-center justify-center gap-2 rounded-lg border text-[11px] font-semibold transition disabled:opacity-50">
+          <button type="button" onClick={sair} disabled={saindo} title="Sair da conta" className="flex h-9 items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 text-[11px] font-semibold text-white/80 transition hover:border-white/25 hover:bg-white/10 hover:text-white disabled:opacity-50">
             <Icone nome="logout" /> {saindo ? "Saindo..." : "Sair"}
           </button>
         </div>
