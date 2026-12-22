@@ -87,7 +87,7 @@ export async function GET(request: Request) {
         tipo: row.tipo,
         fabricante: row.fabricante ?? "",
         modelo: row.modelo ?? "",
-        mac: row.mac_address ?? (typeof detalhes.mac === "string" ? detalhes.mac : ""),
+        mac: row.mac_address ?? (typeof detalhes.mac === "string" ? detalhes.mac : typeof detalhes.macAddress === "string" ? detalhes.macAddress : typeof detalhes.mac_address === "string" ? detalhes.mac_address : typeof detalhes.enderecoMac === "string" ? detalhes.enderecoMac : ""),
         unidade: row.unidade_id,
         setor: typeof detalhes.setor === "string" ? detalhes.setor : row.localizacao ?? "",
         bloco: typeof detalhes.bloco === "string" ? detalhes.bloco : "",
