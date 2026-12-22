@@ -9,13 +9,13 @@ export const CAMPOS_ETIQUETA = [
   { id: "modelo", label: "Modelo", descricao: "Modelo específico do equipamento." },
   { id: "identificador", label: "ID interno", descricao: "Identificador interno do cadastro." },
 ] as const;
-export type CampoEtiquetaId = (typeof CAMPOS_ETIQUETA)[number]["id"];
+export type CampoEtiquetaId = string;
 export type ConfiguracaoEtiqueta = { campos: CampoEtiquetaId[]; rodape: string };
 export const CONFIGURACAO_ETIQUETA_PADRAO: ConfiguracaoEtiqueta = { campos: ["nome", "patrimonio", "setor"], rodape: "EQUIPE DE TECNOLOGIA • COLÉGIO SEICE" };
 export function normalizarTipoEtiqueta(tipo: string) { return tipo.trim().toLowerCase().replace(/\s+/g, "-"); }
 export function nomeTipoEtiqueta(tipo: string) { return tipo.replace(/[-_]/g, " ").replace(/\b\w/g, letra => letra.toUpperCase()); }
 const NOMES_TIPOS: Record<string, string> = { chromebook: "CHROMEBOOK", notebook: "NOTEBOOK", projetor: "PROJETOR", catraca: "CATRACA", impressora: "IMPRESSORA", "access-point": "ACCESS POINT" };
-export type DadosEtiqueta = { id: string; token: string; patrimonio?: string; numeroEtiqueta?: string; numeroSerie?: string; mac?: string; tipo: string; fabricante?: string; modelo?: string; unidade: "CE" | "JP"; setor?: string };
+export type DadosEtiqueta = { id: string; token: string; patrimonio?: string; numeroEtiqueta?: string; numeroSerie?: string; mac?: string; tipo: string; fabricante?: string; modelo?: string; unidade: "CE" | "JP"; setor?: string; detalhes?: Record<string, unknown> };
 export function normalizarConfiguracaoEtiqueta(valor: unknown): ConfiguracaoEtiqueta {
   if (!valor || typeof valor !== "object" || Array.isArray(valor)) return CONFIGURACAO_ETIQUETA_PADRAO;
   const entrada = valor as Record<string, unknown>;
@@ -29,7 +29,7 @@ export function nomeCompletoEquipamento(item: Pick<DadosEtiqueta, "tipo" | "fabr
   return [NOMES_TIPOS[item.tipo] ?? item.tipo.toUpperCase(), item.fabricante, item.modelo].filter(Boolean).join(" ").toUpperCase();
 }
 export function obterCamposEtiqueta(item: DadosEtiqueta, configuracao: ConfiguracaoEtiqueta) {
-  const valores: Record<CampoEtiquetaId, string> = {
+  const valores: Record<string, string> = {
     nome: nomeCompletoEquipamento(item), patrimonio: "PATRIMÔNIO: " + (item.patrimonio || "NÃO INFORMADO"),
     numeroEtiqueta: item.numeroEtiqueta ? "Nº ETIQUETA: " + item.numeroEtiqueta : "",
     numeroSerie: item.numeroSerie ? "Nº SÉRIE: " + item.numeroSerie : "",
@@ -37,7 +37,15 @@ export function obterCamposEtiqueta(item: DadosEtiqueta, configuracao: Configura
     setor: "SETOR: " + (item.setor || "NÃO INFORMADO"), fabricante: "FABRICANTE: " + (item.fabricante || "NÃO INFORMADO"),
     modelo: "MODELO: " + (item.modelo || "NÃO INFORMADO"), identificador: "ID: " + item.id,
   };
-  return configuracao.campos.map(id => ({ id, texto: valores[id] })).filter(campo => campo.texto.trim());
+  return configuracao.campos.map(id => {
+    if (id.startsWith("detalhes.")) {
+      const chave = id.slice("detalhes.".length);
+      const valor = item.detalhes?.[chave];
+      const texto = valor === null || valor === undefined || typeof valor === "object" ? "" : String(valor).trim();
+      return { id, texto: texto ? chave.replace(/([A-Z])/g, " $1").replace(/[_-]/g, " ").toUpperCase() + ": " + texto : "" };
+    }
+    return { id, texto: valores[id] ?? "" };
+  }).filter(campo => campo.texto.trim());
 }
 export function urlQrEtiqueta(token: string) {
   const origem = typeof window === "undefined" ? "" : window.location.origin;
