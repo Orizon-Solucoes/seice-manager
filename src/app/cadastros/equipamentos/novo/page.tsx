@@ -19,7 +19,7 @@ const TIPOS = [
   {
     valor: "computador",
     nome: "Computadores",
-    descricao: "Computadores de mesa: processador, memória, armazenamento, placa-mãe e rede.",
+    descricao: "Computadores de mesa: processador, memória, armazenamento, placa-mãe e componentes internos.",
   },
   {
     valor: "projetor",
@@ -284,47 +284,53 @@ export default function CadastroPage() {
                 </p>
               </div>
 
-              <div>
-                <label className={rotulo} htmlFor="fabricante">
-                  Fabricante
-                </label>
+              {tipo !== "computador" && (
+                <div>
+                  <label className={rotulo} htmlFor="fabricante">
+                    Fabricante
+                  </label>
 
-                <input
-                  id="fabricante"
-                  className={campo}
-                  value={fabricante}
-                  onChange={(event) => setFabricante(event.target.value)}
-                  placeholder="Ex.: Acer, Epson, HP"
-                />
-              </div>
+                  <input
+                    id="fabricante"
+                    className={campo}
+                    value={fabricante}
+                    onChange={(event) => setFabricante(event.target.value)}
+                    placeholder="Ex.: Acer, Epson, HP"
+                  />
+                </div>
+              )}
 
-              <div>
-                <label className={rotulo} htmlFor="modelo">
-                  Modelo
-                </label>
+              {tipo !== "computador" && (
+                <div>
+                  <label className={rotulo} htmlFor="modelo">
+                    Modelo
+                  </label>
 
-                <input
-                  id="modelo"
-                  className={campo}
-                  value={modelo}
-                  onChange={(event) => setModelo(event.target.value)}
-                  placeholder="Modelo do equipamento"
-                />
-              </div>
+                  <input
+                    id="modelo"
+                    className={campo}
+                    value={modelo}
+                    onChange={(event) => setModelo(event.target.value)}
+                    placeholder="Modelo do equipamento"
+                  />
+                </div>
+              )}
 
-              <div>
-                <label className={rotulo} htmlFor="numeroSerie">
-                  Número de série
-                </label>
+              {tipo !== "computador" && (
+                <div>
+                  <label className={rotulo} htmlFor="numeroSerie">
+                    Número de série
+                  </label>
 
-                <input
-                  id="numeroSerie"
-                  className={campo}
-                  value={numeroSerie}
-                  onChange={(event) => setNumeroSerie(event.target.value)}
-                  placeholder="Número de série, se houver"
-                />
-              </div>
+                  <input
+                    id="numeroSerie"
+                    className={campo}
+                    value={numeroSerie}
+                    onChange={(event) => setNumeroSerie(event.target.value)}
+                    placeholder="Número de série, se houver"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className={rotulo} htmlFor="localizacao">
@@ -436,9 +442,7 @@ export default function CadastroPage() {
                   {campoDetalhe("placaVideo", "Placa de vídeo", "Integrada ou dedicada")}
                   {campoDetalhe("sistemaOperacional", "Sistema operacional", "Ex.: Windows 11 Pro")}
                   {campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}
-                  {campoDetalhe("enderecoIp", "Endereço IP", "Ex.: 192.168.1.100")}
                   {campoDetalhe("nomeHost", "Nome do computador (hostname)", "Ex.: SEICE-SECRETARIA-01")}
-                  {campoDetalhe("monitor", "Monitor", "Marca e modelo, se vinculado")}
                 </>
               )}
 
