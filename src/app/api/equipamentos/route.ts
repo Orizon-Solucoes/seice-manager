@@ -45,6 +45,7 @@ type EquipamentoRow = RowDataPacket & {
   unidade_id: UnidadeId;
   created_at: string | Date;
   updated_at: string | Date;
+  ultima_limpeza: string | Date | null;
 };
 
 type ResultadoAutenticacao =
@@ -203,6 +204,7 @@ function apresentarEquipamento(row: EquipamentoRow, administrador: boolean) {
     unidadeId: row.unidade_id,
     criadoEm: row.created_at,
     atualizadoEm: row.updated_at,
+    ultimaLimpeza: row.ultima_limpeza ? String(row.ultima_limpeza).slice(0, 10) : null,
   };
 }
 
@@ -281,7 +283,12 @@ export async function GET(request: Request) {
           detalhes,
           unidade_id,
           created_at,
-          updated_at
+          updated_at,
+          (SELECT DATE_FORMAT(MAX(h.data_ocorrencia), '%Y-%m-%d')
+           FROM historico_equipamentos h
+           WHERE h.equipamento_id = equipamentos.id
+             AND h.tipo = 'manutencao'
+             AND h.categoria = 'limpeza') AS ultima_limpeza
         FROM equipamentos
         WHERE unidade_id = ?
         ORDER BY tipo, patrimonio, created_at

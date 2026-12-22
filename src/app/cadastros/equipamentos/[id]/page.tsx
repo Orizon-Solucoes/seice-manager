@@ -13,11 +13,12 @@ type Equipamento = {
   numeroSerie: string; localizacao: string; status: string; observacoes: string;
   detalhes: Record<string, unknown>;
   unidadeId: "CE" | "JP";
+  ultimaLimpeza?: string | null;
 };
 
 const nomes: Record<string, string> = {
   chromebook: "Chromebook", notebook: "Notebook", projetor: "Projetor",
-  catraca: "Catraca", impressora: "Impressora", "access-point": "Access Point",
+  catraca: "Catraca", impressora: "Impressora", computador: "Computador", "access-point": "Access Point",
 };
 const statusNomes: Record<string, string> = {
   "em-uso": "Em uso", disponivel: "Disponível", reserva: "Reserva", "para-descarte": "Para descarte",
@@ -29,12 +30,21 @@ const statusClasses: Record<string, string> = {
   "para-descarte": "border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-300",
 };
 
+type RegistroLimpeza = { id: string; data: string; quemRealizou: string; observacao: string; categoria: string; tipo: string };
+
+function formatarData(valor?: string | null) {
+  if (!valor) return "—";
+  const partes = valor.slice(0, 10).split("-");
+  return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : valor;
+}
+
 export default function DetalhesEquipamentoPage() {
   const params = useParams<{ id: string }>();
   const search = useSearchParams();
   const { unidadeAtiva, unidadeCarregada } = useUnidade();
   const [equipamento, setEquipamento] = useState<Equipamento | null>(null);
   const [erro, setErro] = useState("");
+  const [limpezas, setLimpezas] = useState<RegistroLimpeza[]>([]);
   const [carregando, setCarregando] = useState(true);
   const [etiqueta, setEtiqueta] = useState<DadosEtiqueta | null>(null);
   const [configuracaoEtiqueta, setConfiguracaoEtiqueta] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
@@ -97,6 +107,23 @@ export default function DetalhesEquipamentoPage() {
     return () => { ativo = false; };
   }, [equipamento?.id, equipamento?.unidadeId]);
 
+  useEffect(() => {
+    if (equipamento?.tipo !== "computador") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLimpezas([]);
+      return;
+    }
+    let ativo = true;
+    fetch(`/api/historico-equipamentos?equipamentoId=${encodeURIComponent(equipamento.id)}&tipoEquipamento=computador`, { cache: "no-store", credentials: "same-origin" })
+      .then(async resposta => {
+        if (!resposta.ok) return;
+        const dados = await resposta.json();
+        if (ativo) setLimpezas((Array.isArray(dados) ? dados : []).filter((item: RegistroLimpeza) => item.tipo === "manutencao" && item.categoria === "limpeza"));
+      })
+      .catch(() => { /* O histórico detalhado permanece restrito a administradores. */ });
+    return () => { ativo = false; };
+  }, [equipamento?.id, equipamento?.tipo]);
+
   const status = equipamento ? normalizarStatusEquipamento(equipamento.status) : "disponivel";
   const campos = equipamento ? [
     ["Patrimônio", equipamento.patrimonio],
@@ -134,6 +161,24 @@ export default function DetalhesEquipamentoPage() {
                 {campos.map(([nome, valor]) => <div key={nome}><dt className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{nome}</dt><dd className="mt-1 break-words text-sm font-medium text-gray-900 dark:text-gray-100">{valor}</dd></div>)}
               </dl>
             </section>
+            {equipamento.tipo === "computador" && (
+              <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#505057] dark:bg-[#1c2a33] sm:p-7">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold text-gray-900 dark:text-white">Limpeza</h2>
+                    <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">Última limpeza: <strong className="text-gray-800 dark:text-gray-200">{equipamento.ultimaLimpeza ? formatarData(equipamento.ultimaLimpeza) : "Nenhuma limpeza registrada"}</strong></p>
+                  </div>
+                  <Link href={`/cadastros/historico/novo?tipo=manutencao&equipamentoId=${encodeURIComponent(equipamento.id)}`} className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#173b5e] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0b2545]">Registrar limpeza</Link>
+                </div>
+                {limpezas.length > 0 && <div className="mt-5 space-y-3 border-t border-gray-200 pt-4 dark:border-[#505057]">
+                  <h3 className="text-sm font-semibold text-gray-800 dark:text-gray-200">Histórico de limpezas</h3>
+                  {limpezas.map(item => <article key={item.id} className="rounded-xl border border-gray-200 p-3 dark:border-[#505057]">
+                    <div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm text-gray-900 dark:text-white">{formatarData(item.data)}</strong>{item.quemRealizou && <span className="text-xs text-gray-500 dark:text-gray-400">Responsável: {item.quemRealizou}</span>}</div>
+                    {item.observacao && <p className="mt-2 whitespace-pre-wrap text-sm text-gray-600 dark:text-gray-300">{item.observacao}</p>}
+                  </article>)}
+                </div>}
+              </section>
+            )}
             {etiqueta && (
               <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#505057] dark:bg-[#1c2a33] sm:p-7">
                 <div className="mb-5">

@@ -23,7 +23,7 @@ const TIPOS = [
 const CATEGORIAS = [
   "tela", "teclado", "bateria", "carregador", "touchpad",
   "sistema-operacional", "wifi", "bluetooth", "audio", "camera",
-  "carcaca", "dobradica", "usb", "outro",
+  "carcaca", "dobradica", "usb", "limpeza", "outro",
 ] as const;
 
 const STATUS_FINAIS = [
@@ -215,6 +215,9 @@ function validarDados(
   }
 
   if (!descricao) return "Preencha a descrição.";
+
+  if (categoria === "limpeza" && tipo !== "manutencao") return "Limpeza de computador deve ser registrada como manutenção.";
+  if (categoria === "limpeza" && !dados.quemRealizou) return "Informe o responsável pela limpeza.";
 
   if (
     descricao.length > 60000 ||
@@ -523,11 +526,12 @@ export async function POST(request: Request) {
       (RowDataPacket & {
         id: string;
         status: string;
+        tipo: string;
         unidade_id: string;
       })[]
     >(
       `
-        SELECT id, status, unidade_id
+        SELECT id, status, tipo, unidade_id
         FROM equipamentos
         WHERE id = ?
         FOR UPDATE
@@ -541,6 +545,12 @@ export async function POST(request: Request) {
       await conexao.rollback();
       transacaoIniciada = false;
       return erroJson("O equipamento selecionado não existe.", 404);
+    }
+
+    if (dados.categoria === "limpeza" && equipamento.tipo !== "computador") {
+      await conexao.rollback();
+      transacaoIniciada = false;
+      return erroJson("A limpeza só pode ser registrada em computadores.");
     }
 
     if (!podeAcessarUnidade(usuario, equipamento.unidade_id)) {

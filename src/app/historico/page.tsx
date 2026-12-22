@@ -383,7 +383,7 @@ export default function HistoricoPage() {
                         <span
                           className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${corTipo(item.tipo)}`}
                         >
-                          {TIPOS[item.tipo] || item.tipo}
+                          {item.tipo === "manutencao" && item.categoria === "limpeza" ? "Limpeza de computador" : TIPOS[item.tipo] || item.tipo}
                         </span>
 
                         <span className="text-xs font-medium text-gray-500 dark:text-gray-400">
@@ -392,7 +392,7 @@ export default function HistoricoPage() {
 
                         {item.categoria && (
                           <span className="rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-600 dark:bg-[#333338] dark:text-gray-300">
-                            {item.categoria.replaceAll("-", " ")}
+                            {item.categoria === "limpeza" ? "Limpeza" : item.categoria.replaceAll("-", " ")}
                           </span>
                         )}
                       </div>

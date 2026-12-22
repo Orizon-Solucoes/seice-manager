@@ -118,6 +118,8 @@ export default function NovoHistoricoPage() {
   )
     ? equipamentoId
     : equipamentosDisponiveis[0]?.id || "";
+  const equipamentoSelecionado = equipamentos.find((item) => item.id === equipamentoSelecionadoId);
+  const ehLimpezaComputador = tipo === "manutencao" && equipamentoSelecionado?.tipo === "computador";
 
   function nomeEquipamento(item: Equipamento) {
     const numero = item.patrimonio?.match(/(\d+)$/)?.[1];
@@ -130,6 +132,7 @@ export default function NovoHistoricoPage() {
     if (salvando) return;
     setErro("");
     if (!equipamentoSelecionadoId) { setErro(tipo === "retorno-de-reparo" ? "Não há equipamento aguardando retorno de reparo. Registre primeiro o envio para a assistência." : "Cadastre um equipamento antes de criar o histórico."); return; }
+    if (ehLimpezaComputador && !quemRealizou.trim()) { setErro("Informe quem realizou a limpeza."); return; }
     if (tipo === "envio-para-reparo" && !destinoReparo.trim()) { setErro("Informe a assistência técnica ou empresa de reparo."); return; }
     if (tipo === "retorno-de-reparo" && custo.trim() === "") { setErro("Informe o custo final do reparo. Se não houve cobrança, informe 0."); return; }
     if (custo.trim() !== "" && ["manutencao", "reposicao-de-peca", "retorno-de-reparo"].includes(tipo) && (!Number.isFinite(Number(custo)) || Number(custo) < 0)) { setErro("Informe um custo válido, igual ou maior que zero."); return; }
@@ -137,12 +140,12 @@ export default function NovoHistoricoPage() {
     if (arquivos.some((arquivo) => arquivo.size > 5 * 1024 * 1024)) { setErro("Cada arquivo deve ter no máximo 5 MB."); return; }
     setSalvando(true);
     try {
-      const anexos = await Promise.all(arquivos.map(lerArquivo));
+      const anexos = ehLimpezaComputador ? [] : await Promise.all(arquivos.map(lerArquivo));
       const resposta = await fetch("/api/historico-equipamentos", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ equipamentoId: equipamentoSelecionadoId, tipo, categoria, data, descricao, observacao, quemRealizou, destinoReparo, resultado, statusFinal: tipo === "retorno-de-reparo" ? statusFinal : "", custo: ["manutencao", "reposicao-de-peca", "retorno-de-reparo"].includes(tipo) && custo.trim() !== "" ? Number(custo) : 0, anexos }),
+        body: JSON.stringify({ equipamentoId: equipamentoSelecionadoId, tipo, categoria: ehLimpezaComputador ? "limpeza" : categoria, data, descricao: ehLimpezaComputador ? "Limpeza do computador" : descricao, observacao, quemRealizou, destinoReparo, resultado, statusFinal: tipo === "retorno-de-reparo" ? statusFinal : "", custo: ehLimpezaComputador ? 0 : (["manutencao", "reposicao-de-peca", "retorno-de-reparo"].includes(tipo) && custo.trim() !== "" ? Number(custo) : 0), anexos }),
       });
       const dados = await resposta.json().catch(() => ({}));
       if (!resposta.ok) throw new Error(dados.erro || "Não foi possível salvar o registro.");
@@ -159,8 +162,8 @@ export default function NovoHistoricoPage() {
     <div className="min-h-screen bg-gray-100 p-5 sm:p-8 dark:bg-[#3a3a3f]">
       <div className="mx-auto max-w-4xl">
         <Link href="/cadastros" className="mb-5 inline-block text-sm font-medium text-gray-600 hover:text-black dark:text-gray-300 dark:hover:text-white">← Voltar para cadastros</Link>
-        <h1 className="text-3xl font-bold text-gray-950 dark:text-white">Cadastrar registro</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-300">Registre uma manutenção, troca de peça ou movimentação de reparo.</p>
+        <h1 className="text-3xl font-bold text-gray-950 dark:text-white">{ehLimpezaComputador ? "Registrar limpeza" : "Cadastrar registro"}</h1>
+        <p className="mt-2 text-gray-600 dark:text-gray-300">{ehLimpezaComputador ? "Registre a limpeza realizada neste computador." : "Registre uma manutenção, troca de peça ou movimentação de reparo."}</p>
         <form onSubmit={salvar} className="mt-7 space-y-6">
           <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7 dark:border-[#505057] dark:bg-[#444449]">
             <h2 className="text-lg font-semibold text-gray-950 dark:text-white">Informações do registro</h2>
@@ -168,15 +171,16 @@ export default function NovoHistoricoPage() {
               <div><label className={rotulo} htmlFor="tipo">Tipo de registro</label><select id="tipo" className={campo} value={tipo} onChange={(e) => { const novoTipo = e.target.value as TipoRegistro; setTipo(novoTipo); const lista = novoTipo === "retorno-de-reparo" ? equipamentos.filter((item) => item.status === "em-reparo" && eventosReparo.find((evento) => evento.equipamentoId === item.id)?.tipo === "envio-para-reparo") : equipamentos; if (!lista.some((item) => item.id === equipamentoId)) setEquipamentoId(lista[0]?.id || ""); }}>{TIPOS.map((item) => <option key={item.valor} value={item.valor}>{item.nome}</option>)}</select></div>
               <div><label className={rotulo} htmlFor="data">Data</label><input id="data" type="date" required className={campo} value={data} onChange={(e) => setData(e.target.value)} /></div>
               <div className="sm:col-span-2"><label className={rotulo} htmlFor="equipamento">Equipamento</label><select id="equipamento" required className={campo} value={equipamentoSelecionadoId} onChange={(e) => setEquipamentoId(e.target.value)} disabled={carregando || equipamentosDisponiveis.length === 0}><option value="">{carregando ? "Carregando equipamentos..." : tipo === "retorno-de-reparo" ? "Nenhum equipamento aguardando retorno" : "Selecione um equipamento"}</option>{equipamentosDisponiveis.map((item) => <option key={item.id} value={item.id}>{nomeEquipamento(item)}</option>)}</select>{!carregando && equipamentosDisponiveis.length === 0 && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{tipo === "retorno-de-reparo" ? "Para registrar um retorno, primeiro registre o envio do equipamento para reparo." : "Você precisa cadastrar um equipamento primeiro."}</p>}</div>
-              <div><label className={rotulo} htmlFor="categoria">Categoria</label><select id="categoria" className={campo} value={categoria} onChange={(e) => setCategoria(e.target.value)}>{CATEGORIAS.map((item) => <option key={item} value={item}>{item.replaceAll("-", " ").replace(/^./, (letra) => letra.toUpperCase())}</option>)}</select></div>
-              <div><label className={rotulo} htmlFor="quemRealizou">Responsável / técnico</label><input id="quemRealizou" className={campo} value={quemRealizou} onChange={(e) => setQuemRealizou(e.target.value)} placeholder="Quem registrou ou realizou o serviço" /></div>
+              {!ehLimpezaComputador && <div><label className={rotulo} htmlFor="categoria">Categoria</label><select id="categoria" className={campo} value={categoria} onChange={(e) => setCategoria(e.target.value)}>{CATEGORIAS.map((item) => <option key={item} value={item}>{item.replaceAll("-", " ").replace(/^./, (letra) => letra.toUpperCase())}</option>)}</select></div>}
+              <div><label className={rotulo} htmlFor="quemRealizou">{ehLimpezaComputador ? "Responsável pela limpeza" : "Responsável / técnico"}</label><input id="quemRealizou" required={ehLimpezaComputador} className={campo} value={quemRealizou} onChange={(e) => setQuemRealizou(e.target.value)} placeholder={ehLimpezaComputador ? "Nome de quem realizou a limpeza" : "Quem registrou ou realizou o serviço"} /></div>
               {tipo === "envio-para-reparo" && <div className="sm:col-span-2"><label className={rotulo} htmlFor="destino">Assistência / empresa de reparo</label><input id="destino" required className={campo} value={destinoReparo} onChange={(e) => setDestinoReparo(e.target.value)} placeholder="Nome da empresa ou assistência" /></div>}
-              {(tipo === "manutencao" || tipo === "reposicao-de-peca" || tipo === "retorno-de-reparo") && <div><label className={rotulo} htmlFor="custo">{tipo === "retorno-de-reparo" ? "Custo final da assistência (R$)" : "Custo interno (R$)"}</label><input id="custo" required={tipo === "retorno-de-reparo"} type="number" min="0" step="0.01" className={campo} value={custo} onChange={(e) => setCusto(e.target.value)} placeholder="0,00" /><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{tipo === "retorno-de-reparo" ? "Informe o valor cobrado pela assistência. Se não houve cobrança, informe 0." : "Opcional. Registre aqui o gasto interno ou com a peça, apenas uma vez."}</p></div>}
+              {!ehLimpezaComputador && (tipo === "manutencao" || tipo === "reposicao-de-peca" || tipo === "retorno-de-reparo") && <div><label className={rotulo} htmlFor="custo">{tipo === "retorno-de-reparo" ? "Custo final da assistência (R$)" : "Custo interno (R$)"}</label><input id="custo" required={tipo === "retorno-de-reparo"} type="number" min="0" step="0.01" className={campo} value={custo} onChange={(e) => setCusto(e.target.value)} placeholder="0,00" /><p className="mt-1 text-xs text-gray-500 dark:text-gray-400">{tipo === "retorno-de-reparo" ? "Informe o valor cobrado pela assistência. Se não houve cobrança, informe 0." : "Opcional. Registre aqui o gasto interno ou com a peça, apenas uma vez."}</p></div>}
               {tipo === "retorno-de-reparo" && <div><label className={rotulo} htmlFor="statusFinal">Status após retorno</label><select id="statusFinal" className={campo} value={statusFinal} onChange={(e) => setStatusFinal(e.target.value)}>{STATUS.map((item) => <option key={item.valor} value={item.valor}>{item.nome}</option>)}</select></div>}
-              <div className="sm:col-span-2"><label className={rotulo} htmlFor="descricao">Descrição</label><textarea id="descricao" required rows={4} className={campo} value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder={tipo === "manutencao" ? "Descreva o serviço feito pela equipe interna..." : "Descreva o problema encontrado, o diagnóstico e o serviço realizado..."} /></div>
+              {!ehLimpezaComputador && <div className="sm:col-span-2"><label className={rotulo} htmlFor="descricao">Descrição</label><textarea id="descricao" required rows={4} className={campo} value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder={tipo === "manutencao" ? "Descreva o serviço feito pela equipe interna..." : "Descreva o problema encontrado, o diagnóstico e o serviço realizado..."} /></div>}
+              {ehLimpezaComputador && <div className="sm:col-span-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900 dark:border-sky-900 dark:bg-sky-950/30 dark:text-sky-200">O registro será salvo como limpeza do computador, sem custo ou anexos.</div>}
               {tipo === "retorno-de-reparo" && <div className="sm:col-span-2"><label className={rotulo} htmlFor="resultado">Resultado do reparo</label><textarea id="resultado" rows={3} className={campo} value={resultado} onChange={(e) => setResultado(e.target.value)} placeholder="Peças trocadas, testes realizados e resultado..." /></div>}
               <div className="sm:col-span-2"><label className={rotulo} htmlFor="observacao">Observações adicionais</label><textarea id="observacao" rows={3} className={campo} value={observacao} onChange={(e) => setObservacao(e.target.value)} placeholder="Informações complementares..." /></div>
-              <div className="sm:col-span-2"><label className={rotulo} htmlFor="anexos">Anexos (máximo 5 arquivos de até 5 MB cada)</label><input id="anexos" type="file" multiple className={campo} onChange={(e) => setArquivos(Array.from(e.target.files ?? []))} />{arquivos.length > 0 && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{arquivos.length} arquivo(s) selecionado(s): {arquivos.map((arquivo) => arquivo.name).join(", ")}</p>}</div>
+              {!ehLimpezaComputador && <div className="sm:col-span-2"><label className={rotulo} htmlFor="anexos">Anexos (máximo 5 arquivos de até 5 MB cada)</label><input id="anexos" type="file" multiple className={campo} onChange={(e) => setArquivos(Array.from(e.target.files ?? []))} />{arquivos.length > 0 && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{arquivos.length} arquivo(s) selecionado(s): {arquivos.map((arquivo) => arquivo.name).join(", ")}</p>}</div>}
             </div>
           </section>
           {erro && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">{erro}</div>}
