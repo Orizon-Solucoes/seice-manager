@@ -2,31 +2,19 @@
 
 import { useEffect, useMemo, useState } from "react";
 import EtiquetaVisual from "@/components/EtiquetaVisual";
-import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, nomeTipoEtiqueta, type ConfiguracaoEtiqueta, type CampoEtiquetaId } from "@/lib/etiquetas-config";
-
-const EXEMPLOS_POR_TIPO: Record<string, {
-  patrimonio: string; numeroEtiqueta: string; numeroSerie: string; mac: string;
-  fabricante: string; modelo: string; setor: string;
-}> = {
-  chromebook: { patrimonio: "CHROME-CE-001", numeroEtiqueta: "001", numeroSerie: "SAMSUNG-001", mac: "00:1A:2B:3C:4D:5E", fabricante: "SAMSUNG", modelo: "XE501C13", setor: "SALA DE AULA" },
-  notebook: { patrimonio: "NOTE-CE-001", numeroEtiqueta: "001", numeroSerie: "DELL-3420-001", mac: "A4:BB:6D:12:34:56", fabricante: "DELL", modelo: "LATITUDE 3420", setor: "ADMINISTRAÇÃO" },
-  "access-point": { patrimonio: "AP-CE-001", numeroEtiqueta: "001", numeroSerie: "UBNT-U6-001", mac: "24:5A:4C:12:34:56", fabricante: "UBIQUITI", modelo: "UNIFI U6-LR", setor: "CORREDOR - BLOCO A" },
-  impressora: { patrimonio: "IMPRE-CE-001", numeroEtiqueta: "001", numeroSerie: "HP-M404-001", mac: "10:FE:ED:12:34:56", fabricante: "HP", modelo: "LASERJET PRO M404DN", setor: "SECRETARIA" },
-  projetor: { patrimonio: "PROJ-CE-001", numeroEtiqueta: "001", numeroSerie: "EPSON-X41-001", mac: "", fabricante: "EPSON", modelo: "POWERLITE X41+", setor: "SALA MULTIMÍDIA" },
-  catraca: { patrimonio: "CATRACA-CE-001", numeroEtiqueta: "001", numeroSerie: "HENRY-001", mac: "00:18:7D:12:34:56", fabricante: "HENRY", modelo: "PRISMA SF", setor: "ENTRADA PRINCIPAL" },
-};
-
-const EXEMPLO_BASE = {
-  id: "EXEMPLO-001",
-  token: "00000000-0000-4000-8000-000000000001",
-  unidade: "CE" as const,
-};
+import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, nomeTipoEtiqueta, type ConfiguracaoEtiqueta, type CampoEtiquetaId, type DadosEtiqueta } from "@/lib/etiquetas-config";
 
 type TipoEquipamento = { id: string; nome: string };
+type EquipamentoCadastro = { id: string; idInterno: number; patrimonio: string; tipo: string; fabricante: string; modelo: string; numeroSerie: string; localizacao: string; mac: string; unidadeId: "CE" | "JP"; detalhes: Record<string, unknown> };
+type CampoDisponivel = { id: CampoEtiquetaId; label: string; descricao: string };
+const TOKEN_PREVIA = "00000000-0000-4000-8000-000000000001";
+function textoCampo(valor: unknown): string { return valor === null || valor === undefined || typeof valor === "object" ? "" : String(valor).trim(); }
+function rotuloDetalhe(chave: string): string { return chave.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ").replace(/\s+/g, " ").trim().replace(/\b\w/g, letra => letra.toUpperCase()); }
 
 export default function ConfiguracoesEtiquetasPage() {
   const [padrao, setPadrao] = useState<ConfiguracaoEtiqueta>(CONFIGURACAO_ETIQUETA_PADRAO);
   const [tipos, setTipos] = useState<TipoEquipamento[]>([]);
+  const [equipamentos, setEquipamentos] = useState<EquipamentoCadastro[]>([]);
   const [tipoSelecionado, setTipoSelecionado] = useState("");
   const [configuracoes, setConfiguracoes] = useState<Record<string, CampoEtiquetaId[]>>({});
   const [carregando, setCarregando] = useState(true);
@@ -53,12 +41,45 @@ export default function ConfiguracoesEtiquetasPage() {
     return () => { ativo = false; };
   }, []);
 
-  const camposAtivos = configuracoes[tipoSelecionado] || padrao.campos;
+  useEffect(() => {
+    let ativo = true;
+    fetch("/api/equipamentos", { cache: "no-store", credentials: "same-origin" })
+      .then(async resposta => {
+        const dados = await resposta.json();
+        if (!resposta.ok) throw new Error(dados.erro || "Não foi possível consultar os equipamentos.");
+        if (ativo) setEquipamentos(Array.isArray(dados) ? dados : []);
+      })
+      .catch(e => { if (ativo) setErro(e instanceof Error ? e.message : "Erro ao consultar equipamentos."); });
+    return () => { ativo = false; };
+  }, []);
+
+  const equipamentosTipo = useMemo(() => equipamentos.filter(item => item.tipo === tipoSelecionado), [equipamentos, tipoSelecionado]);
+  const camposDisponiveis = useMemo<CampoDisponivel[]>(() => {
+    const fixos = CAMPOS_ETIQUETA.filter(campo => {
+      if (["nome", "patrimonio", "identificador", "fabricante", "modelo"].includes(campo.id)) return true;
+      return equipamentosTipo.some(item => {
+        if (campo.id === "numeroEtiqueta") return Boolean(item.detalhes.numeroEtiqueta ?? item.detalhes.numeroChromebook);
+        if (campo.id === "numeroSerie") return Boolean(item.numeroSerie);
+        if (campo.id === "mac") return Boolean(item.mac || item.detalhes.mac || item.detalhes.macAddress);
+        if (campo.id === "setor") return Boolean(item.detalhes.setor || item.localizacao);
+        return false;
+      });
+    }).map(campo => ({ id: campo.id, label: campo.label, descricao: campo.descricao }));
+    const chaves = new Set<string>();
+    equipamentosTipo.forEach(item => Object.keys(item.detalhes || {}).forEach(chave => chaves.add(chave)));
+    const dinamicos = Array.from(chaves).sort((a, b) => a.localeCompare(b, "pt-BR")).map(chave => ({
+      id: "detalhes." + chave, label: rotuloDetalhe(chave),
+      descricao: "Campo específico encontrado nos cadastros deste tipo.",
+    }));
+    return [...fixos, ...dinamicos];
+  }, [equipamentosTipo]);
+  const idsDisponiveis = useMemo(() => new Set(camposDisponiveis.map(campo => campo.id)), [camposDisponiveis]);
+  const camposAtivos = (configuracoes[tipoSelecionado] || padrao.campos).filter(id => idsDisponiveis.has(id));
   const tipoNome = tipos.find(tipo => tipo.id === tipoSelecionado)?.nome || tipoSelecionado;
 
   function alternarCampo(id: CampoEtiquetaId, ativo: boolean) {
     setConfiguracoes(atual => {
-      const campos = ativo ? [...(atual[tipoSelecionado] || padrao.campos), id] : camposAtivos.filter(campo => campo !== id);
+      const campos = ativo ? [...camposAtivos, id] : camposAtivos.filter(campo => campo !== id);
       return { ...atual, [tipoSelecionado]: id === "nome" && !ativo ? camposAtivos : campos };
     });
     setSucesso("");
@@ -92,19 +113,22 @@ export default function ConfiguracoesEtiquetasPage() {
     } finally { setSalvando(false); }
   }
 
-  const exemplo = useMemo(() => {
-    const tipo = tipoSelecionado || "chromebook";
-    const dados = EXEMPLOS_POR_TIPO[tipo] || {
-      patrimonio: tipo.toUpperCase() + "-CE-001",
-      numeroEtiqueta: "001",
-      numeroSerie: "SERIE-EXEMPLO-001",
-      mac: "",
-      fabricante: "FABRICANTE",
-      modelo: nomeTipoEtiqueta(tipo).toUpperCase(),
-      setor: "LOCAL DE EXEMPLO",
+  const exemplo = useMemo<DadosEtiqueta>(() => {
+    const item = equipamentosTipo[0];
+    if (!item) return {
+      id: "EXEMPLO-001", token: TOKEN_PREVIA, patrimonio: tipoSelecionado.toUpperCase() + "-CE-001",
+      numeroEtiqueta: "001", numeroSerie: "SÉRIE DE EXEMPLO", mac: "", tipo: tipoSelecionado,
+      fabricante: "FABRICANTE", modelo: nomeTipoEtiqueta(tipoSelecionado), unidade: "CE",
+      setor: "LOCAL DE EXEMPLO", detalhes: {},
     };
-    return { ...EXEMPLO_BASE, ...dados, tipo };
-  }, [tipoSelecionado]);
+    return {
+      id: String(item.idInterno || item.id), token: TOKEN_PREVIA, patrimonio: item.patrimonio,
+      numeroEtiqueta: textoCampo(item.detalhes.numeroEtiqueta ?? item.detalhes.numeroChromebook),
+      numeroSerie: item.numeroSerie, mac: item.mac || textoCampo(item.detalhes.macAddress ?? item.detalhes.mac),
+      tipo: item.tipo, fabricante: item.fabricante, modelo: item.modelo, unidade: item.unidadeId,
+      setor: textoCampo(item.detalhes.setor) || item.localizacao, detalhes: item.detalhes,
+    };
+  }, [equipamentosTipo, tipoSelecionado]);
 
   return (
     <main className="min-h-screen bg-[#f3f5f7] px-4 py-6 sm:px-7 sm:py-8 dark:bg-[#20262d]">
@@ -138,9 +162,9 @@ export default function ConfiguracoesEtiquetasPage() {
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(360px,.9fr)]">
             <section className="order-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#394653] dark:bg-[#29333e] lg:order-1">
               <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Campos da etiqueta · {nomeTipoEtiqueta(tipoNome)}</h2>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">O nome é obrigatório. Você pode ativar todos os campos disponíveis e usar as setas para mudar a ordem de impressão.</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Os campos são identificados nos equipamentos cadastrados deste tipo. Marque os que deseja imprimir e ajuste a ordem. A prévia usa um equipamento real como referência.</p>
               <div className="mt-4 space-y-2">
-                {CAMPOS_ETIQUETA.map(campo => {
+                {camposDisponiveis.map(campo => {
                   const ativo = camposAtivos.includes(campo.id);
                   const indice = camposAtivos.indexOf(campo.id);
                   return <div key={campo.id} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 dark:border-[#465361]">
@@ -166,7 +190,7 @@ export default function ConfiguracoesEtiquetasPage() {
               <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">Formato proporcional à etiqueta física de 63,5 × 38,1 mm.</p>
               <div className="rounded-xl bg-slate-100 p-2 sm:p-3 dark:bg-[#202a34]"><EtiquetaVisual item={exemplo} configuracao={{ ...padrao, campos: camposAtivos }} /></div>
               <div className="mt-3 space-y-1 text-xs text-slate-500 dark:text-slate-400">
-                <p>Os dados de exemplo mudam conforme o tipo selecionado.</p>
+                <p>{equipamentosTipo.length ? "Exibindo dados de " + (exemplo.patrimonio || "um equipamento cadastrado") + "." : "Ainda não há equipamento cadastrado deste tipo; exibindo dados ilustrativos."}</p>
                 <p>Alterações nos campos e na ordem aparecem imediatamente.</p>
               </div>
             </section>
