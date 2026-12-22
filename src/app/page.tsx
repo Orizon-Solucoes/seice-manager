@@ -46,6 +46,7 @@ type ResumoDashboard = {
 const TIPOS: Record<string, string> = {
   chromebook: "Chromebooks",
   notebook: "Notebooks",
+  computador: "Computadores",
   projetor: "Projetores",
   catraca: "Catracas",
   impressora: "Impressoras",
@@ -55,6 +56,7 @@ const TIPOS: Record<string, string> = {
 const ROTAS_CATEGORIAS: Record<string, string> = {
   chromebook: "/chromebooks",
   notebook: "/notebooks",
+  computador: "/computadores",
   projetor: "/projetores",
   catraca: "/catracas",
   impressora: "/impressoras",
@@ -286,7 +288,7 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-3 p-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
               {porTipo.map((item) => {
                 const proporcao = resumo.totalEquipamentos
                   ? Math.round(
@@ -297,6 +299,7 @@ export default function Home() {
                 const simbolos: Record<string, string> = {
                   chromebook: "▣",
                   notebook: "▱",
+                  computador: "▣",
                   projetor: "◉",
                   catraca: "↔",
                   impressora: "▤",

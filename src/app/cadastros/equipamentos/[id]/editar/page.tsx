@@ -10,6 +10,7 @@ import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 const TIPOS = [
   { valor: "chromebook", nome: "Chromebook" },
   { valor: "notebook", nome: "Notebook" },
+  { valor: "computador", nome: "Computadores" },
   { valor: "projetor", nome: "Projetor" },
   { valor: "catraca", nome: "Catraca" },
   { valor: "impressora", nome: "Impressora" },
@@ -215,6 +216,7 @@ export default function EditarEquipamentoPage() {
           {tipo === "chromebook" && <>{campoDetalhe("numeroChromebook", "Número da etiqueta (número físico)", "Ex.: 17")}{campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}{campoDetalhe("saudeBateria", "Saúde da bateria (%)", "Ex.: 75")}</>}
           {tipo !== "chromebook" && campoDetalhe("numeroEtiqueta", "Número da etiqueta (número físico)", "Ex.: 17")}
           {tipo === "notebook" && <>{campoDetalhe("processador", "Processador", "Ex.: Intel Core i5")}{campoDetalhe("memoriaRam", "Memória RAM", "Ex.: 8 GB")}{campoDetalhe("armazenamento", "Armazenamento", "Ex.: SSD 256 GB")}{campoDetalhe("sistemaOperacional", "Sistema operacional", "Ex.: Windows 11")}{campoDetalhe("codigoModelo", "Código do modelo", "Ex.: 81S9, PU401LA")}{campoDetalhe("mac", "Endereço MAC", "AA-BB-CC-DD-EE-FF")}</>}
+          {tipo === "computador" && <>{campoDetalhe("processador", "Processador", "Ex.: Intel Core i5-8500")}{campoDetalhe("memoriaRam", "Memória RAM", "Ex.: 16 GB DDR4")}{campoDetalhe("armazenamento", "Armazenamento", "Ex.: SSD 480 GB")}{campoDetalhe("placaMae", "Placa-mãe", "Fabricante e modelo")}{campoDetalhe("placaVideo", "Placa de vídeo", "Integrada ou dedicada")}{campoDetalhe("sistemaOperacional", "Sistema operacional", "Ex.: Windows 11 Pro")}{campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}{campoDetalhe("enderecoIp", "Endereço IP", "Ex.: 192.168.1.100")}{campoDetalhe("nomeHost", "Nome do computador (hostname)", "Ex.: SEICE-SECRETARIA-01")}{campoDetalhe("monitor", "Monitor", "Marca e modelo, se vinculado")}</>}
           {tipo === "projetor" && <>{campoDetalhe("tecnologia", "Tecnologia", "Ex.: DLP, LCD, LED")}{campoDetalhe("conexoes", "Conexões", "Ex.: HDMI, VGA, USB")}</>}
           {tipo === "catraca" && <>{campoDetalhe("tipoControle", "Tipo de controle", "Ex.: biometria, cartão, facial")}{campoDetalhe("fabricanteControladora", "Fabricante/controladora", "Fabricante do sistema de controle")}</>}
           {tipo === "impressora" && <>{campoDetalhe("tecnologiaImpressao", "Tecnologia de impressão", "Ex.: laser, jato de tinta")}{campoDetalhe("conexao", "Conexão / rede", "Ex.: 192.168.1.50 (CORPORATIVO), USB")}{campoDetalhe("enderecoIp", "Endereço IP", "Ex.: 192.168.1.50")}{campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}{campoDetalhe("paginasImpressas", "Páginas impressas", "Ex.: 60399")}{campoDetalhe("dataInstalacao", "Data de instalação", "AAAA-MM-DD")}</>}

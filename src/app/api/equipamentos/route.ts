@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 const TIPOS = [
   "chromebook",
   "notebook",
+  "computador",
   "projetor",
   "catraca",
   "impressora",
@@ -102,6 +103,7 @@ function unidadeDoUsuario(usuario: UsuarioAutenticado): UnidadeId {
 const PREFIXOS_PATRIMONIO: Record<TipoEquipamento, string> = {
   chromebook: "CHROME",
   notebook: "NOTE",
+  computador: "PC",
   projetor: "PROJ",
   catraca: "CATRACA",
   impressora: "IMPRE",

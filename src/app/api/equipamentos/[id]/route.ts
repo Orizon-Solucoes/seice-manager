@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 const TIPOS = [
   "chromebook",
   "notebook",
+  "computador",
   "projetor",
   "catraca",
   "impressora",
@@ -29,7 +30,7 @@ type StatusEquipamento = (typeof STATUS)[number];
 
 const PREFIXOS_PATRIMONIO: Record<TipoEquipamento, string> = {
   chromebook: "CHROME", notebook: "NOTE", projetor: "PROJ",
-  catraca: "CATRACA", impressora: "IMPRE", "access-point": "AP",
+  computador: "PC", catraca: "CATRACA", impressora: "IMPRE", "access-point": "AP",
 };
 
 async function reservarProximoPatrimonio(conexao: PoolConnection, tipo: TipoEquipamento, unidade: string): Promise<string> {

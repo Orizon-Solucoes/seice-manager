@@ -17,6 +17,11 @@ const TIPOS = [
     descricao: "Processador, memória RAM, armazenamento e sistema operacional.",
   },
   {
+    valor: "computador",
+    nome: "Computadores",
+    descricao: "Computadores de mesa: processador, memória, armazenamento, placa-mãe e rede.",
+  },
+  {
     valor: "projetor",
     nome: "Projetor",
     descricao: "Tecnologia, conexões e localização.",
@@ -267,7 +272,7 @@ export default function CadastroPage() {
                     setPatrimonioEditadoManualmente(true);
                     setPatrimonio(event.target.value);
                   }}
-                  placeholder={`${tipo === "chromebook" ? "CHROME" : tipo === "notebook" ? "NOTE" : tipo === "projetor" ? "PROJ" : tipo === "catraca" ? "CATRACA" : tipo === "impressora" ? "IMPRE" : "AP"}-${unidadeAtiva}-001`}
+                  placeholder={`${tipo === "chromebook" ? "CHROME" : tipo === "notebook" ? "NOTE" : tipo === "computador" ? "PC" : tipo === "projetor" ? "PROJ" : tipo === "catraca" ? "CATRACA" : tipo === "impressora" ? "IMPRE" : "AP"}-${unidadeAtiva}-001`}
                 />
                 {consultandoPatrimonio && (
                   <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
@@ -419,6 +424,21 @@ export default function CadastroPage() {
                     "Endereço MAC",
                     "AA-BB-CC-DD-EE-FF",
                   )}
+                </>
+              )}
+
+              {tipo === "computador" && (
+                <>
+                  {campoDetalhe("processador", "Processador", "Ex.: Intel Core i5-8500")}
+                  {campoDetalhe("memoriaRam", "Memória RAM", "Ex.: 16 GB DDR4")}
+                  {campoDetalhe("armazenamento", "Armazenamento", "Ex.: SSD 480 GB")}
+                  {campoDetalhe("placaMae", "Placa-mãe", "Fabricante e modelo")}
+                  {campoDetalhe("placaVideo", "Placa de vídeo", "Integrada ou dedicada")}
+                  {campoDetalhe("sistemaOperacional", "Sistema operacional", "Ex.: Windows 11 Pro")}
+                  {campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}
+                  {campoDetalhe("enderecoIp", "Endereço IP", "Ex.: 192.168.1.100")}
+                  {campoDetalhe("nomeHost", "Nome do computador (hostname)", "Ex.: SEICE-SECRETARIA-01")}
+                  {campoDetalhe("monitor", "Monitor", "Marca e modelo, se vinculado")}
                 </>
               )}
 

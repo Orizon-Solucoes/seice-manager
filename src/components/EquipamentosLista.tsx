@@ -9,6 +9,7 @@ import { classeStatusEquipamento, normalizarStatusEquipamento } from "@/lib/stat
 export type TipoEquipamento =
   | "chromebook"
   | "notebook"
+  | "computador"
   | "projetor"
   | "catraca"
   | "impressora"
@@ -31,6 +32,7 @@ type Equipamento = {
 const NOMES: Record<TipoEquipamento, string> = {
   chromebook: "Chromebook",
   notebook: "Notebook",
+  computador: "Computador",
   projetor: "Projetor",
   catraca: "Catraca",
   impressora: "Impressora",
@@ -40,6 +42,7 @@ const NOMES: Record<TipoEquipamento, string> = {
 const PLURAIS: Record<TipoEquipamento, string> = {
   chromebook: "Chromebooks",
   notebook: "Notebooks",
+  computador: "Computadores",
   projetor: "Projetores",
   catraca: "Catracas",
   impressora: "Impressoras",
@@ -54,7 +57,7 @@ function numeroEquipamento(item: Equipamento): string {
 }
 
 function mostrarNumeroNoNome(tipo: TipoEquipamento): boolean {
-  return tipo === "notebook" || tipo === "projetor" || tipo === "impressora";
+  return tipo === "notebook" || tipo === "computador" || tipo === "projetor" || tipo === "impressora";
 }
 
 const STATUS: Record<string, string> = {
@@ -189,6 +192,7 @@ export default function EquipamentosLista({
     const ordemTipos: TipoEquipamento[] = [
       "chromebook",
       "notebook",
+      "computador",
       "projetor",
       "catraca",
       "impressora",

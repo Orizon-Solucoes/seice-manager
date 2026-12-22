@@ -25,6 +25,7 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
       { href: "/equipamentos", label: "Todos os equipamentos", icon: "▦", active: pathname === "/equipamentos" },
       { href: "/chromebooks", label: "Chromebooks", icon: "▣", active: pathname.startsWith("/chromebooks") },
       { href: "/notebooks", label: "Notebooks", icon: "▱", active: pathname.startsWith("/notebooks") },
+      { href: "/computadores", label: "Computadores", icon: "▣", active: pathname.startsWith("/computadores") },
       { href: "/projetores", label: "Projetores", icon: "◉", active: pathname.startsWith("/projetores") },
       { href: "/catracas", label: "Catracas", icon: "↔", active: pathname.startsWith("/catracas") },
       { href: "/impressoras", label: "Impressoras", icon: "▤", active: pathname.startsWith("/impressoras") },
