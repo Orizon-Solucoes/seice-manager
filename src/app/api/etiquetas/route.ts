@@ -91,6 +91,7 @@ export async function GET(request: Request) {
         unidade: row.unidade_id,
         setor: typeof detalhes.setor === "string" ? detalhes.setor : row.localizacao ?? "",
         bloco: typeof detalhes.bloco === "string" ? detalhes.bloco : "",
+        detalhes,
         busca: [row.id, row.patrimonio, row.tipo, row.fabricante, row.modelo, row.mac_address,
           row.numero_serie, row.observacoes, row.localizacao, row.unidade_id,
           ...Object.values(detalhes).map(valor => typeof valor === "string" || typeof valor === "number" ? String(valor) : "")]
