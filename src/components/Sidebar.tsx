@@ -87,14 +87,14 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
 
   return (
     <aside id="navegacao-principal" aria-label="Menu principal" className={"fixed inset-y-0 left-0 z-50 flex h-dvh w-60 flex-col border-r transition-transform duration-200 md:translate-x-0 " + (mobileOpen ? "translate-x-0" : "-translate-x-full")}>
-      <div className="border-b px-4 py-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
+      <div className="min-h-[104px] border-b px-4 py-6">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-2 shadow-sm">
             <Image src="/logoseice.PNG" alt="Logo do Colégio SEICE" width={72} height={48} priority className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0 flex-1">
             <p className="whitespace-nowrap text-[14px] font-extrabold leading-tight tracking-[-.035em] text-white">SEICE Manager</p>
-            <p className="mt-1 whitespace-nowrap text-[9px] font-semibold uppercase leading-none tracking-[.07em] text-white/60">Gestão de tecnologia</p>
+            <p className="mt-1.5 whitespace-nowrap text-[10px] font-semibold uppercase leading-tight tracking-[.055em] text-white/65">Gestão de tecnologia</p>
           </div>
         </div>
       </div>
