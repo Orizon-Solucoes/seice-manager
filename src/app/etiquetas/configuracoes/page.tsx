@@ -4,10 +4,22 @@ import { useEffect, useMemo, useState } from "react";
 import EtiquetaVisual from "@/components/EtiquetaVisual";
 import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, nomeTipoEtiqueta, type ConfiguracaoEtiqueta, type CampoEtiquetaId } from "@/lib/etiquetas-config";
 
-const EXEMPLO = {
-  id: "EXEMPLO-001", token: "00000000-0000-4000-8000-000000000001",
-  patrimonio: "CHROME-CE-001", numeroEtiqueta: "17", numeroSerie: "SN123456789", mac: "00:1A:2B:3C:4D:5E", tipo: "chromebook", fabricante: "SAMSUNG",
-  modelo: "XE501C13", unidade: "CE" as const, setor: "COORDENAÇÃO",
+const EXEMPLOS_POR_TIPO: Record<string, {
+  patrimonio: string; numeroEtiqueta: string; numeroSerie: string; mac: string;
+  fabricante: string; modelo: string; setor: string;
+}> = {
+  chromebook: { patrimonio: "CHROME-CE-001", numeroEtiqueta: "001", numeroSerie: "SAMSUNG-001", mac: "00:1A:2B:3C:4D:5E", fabricante: "SAMSUNG", modelo: "XE501C13", setor: "SALA DE AULA" },
+  notebook: { patrimonio: "NOTE-CE-001", numeroEtiqueta: "001", numeroSerie: "DELL-3420-001", mac: "A4:BB:6D:12:34:56", fabricante: "DELL", modelo: "LATITUDE 3420", setor: "ADMINISTRAÇÃO" },
+  "access-point": { patrimonio: "AP-CE-001", numeroEtiqueta: "001", numeroSerie: "UBNT-U6-001", mac: "24:5A:4C:12:34:56", fabricante: "UBIQUITI", modelo: "UNIFI U6-LR", setor: "CORREDOR - BLOCO A" },
+  impressora: { patrimonio: "IMPRE-CE-001", numeroEtiqueta: "001", numeroSerie: "HP-M404-001", mac: "10:FE:ED:12:34:56", fabricante: "HP", modelo: "LASERJET PRO M404DN", setor: "SECRETARIA" },
+  projetor: { patrimonio: "PROJ-CE-001", numeroEtiqueta: "001", numeroSerie: "EPSON-X41-001", mac: "", fabricante: "EPSON", modelo: "POWERLITE X41+", setor: "SALA MULTIMÍDIA" },
+  catraca: { patrimonio: "CATRACA-CE-001", numeroEtiqueta: "001", numeroSerie: "HENRY-001", mac: "00:18:7D:12:34:56", fabricante: "HENRY", modelo: "PRISMA SF", setor: "ENTRADA PRINCIPAL" },
+};
+
+const EXEMPLO_BASE = {
+  id: "EXEMPLO-001",
+  token: "00000000-0000-4000-8000-000000000001",
+  unidade: "CE" as const,
 };
 
 type TipoEquipamento = { id: string; nome: string };
@@ -80,7 +92,19 @@ export default function ConfiguracoesEtiquetasPage() {
     } finally { setSalvando(false); }
   }
 
-  const exemplo = useMemo(() => ({ ...EXEMPLO, tipo: tipoSelecionado || EXEMPLO.tipo }), [tipoSelecionado]);
+  const exemplo = useMemo(() => {
+    const tipo = tipoSelecionado || "chromebook";
+    const dados = EXEMPLOS_POR_TIPO[tipo] || {
+      patrimonio: tipo.toUpperCase() + "-CE-001",
+      numeroEtiqueta: "001",
+      numeroSerie: "SERIE-EXEMPLO-001",
+      mac: "",
+      fabricante: "FABRICANTE",
+      modelo: nomeTipoEtiqueta(tipo).toUpperCase(),
+      setor: "LOCAL DE EXEMPLO",
+    };
+    return { ...EXEMPLO_BASE, ...dados, tipo };
+  }, [tipoSelecionado]);
 
   return (
     <main className="min-h-screen bg-[#f3f5f7] px-4 py-6 sm:px-7 sm:py-8 dark:bg-[#20262d]">
@@ -93,23 +117,26 @@ export default function ConfiguracoesEtiquetasPage() {
         {migracaoPendente && <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">Execute a migração <strong>2026-12-14-etiquetas-por-tipo.sql</strong> no banco do SEICE Manager.</div>}
         {erro && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{erro}</p>}
         {sucesso && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{sucesso}</p>}
-        {carregando ? <p className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 dark:border-[#394653] dark:bg-[#29333e]">Carregando tipos de equipamento...</p> : !tipos.length ? <p className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 dark:border-[#394653] dark:bg-[#29333e]">Não há tipos de equipamento cadastrados para configurar.</p> : <div className="grid gap-5 lg:grid-cols-[.8fr_1.2fr]">
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
-            <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Tipo de equipamento</h2>
-            <div className="mt-3 space-y-2">
+        {carregando ? <p className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 dark:border-[#394653] dark:bg-[#29333e]">Carregando tipos de equipamento...</p> : !tipos.length ? <p className="rounded-2xl border border-slate-200 bg-white p-8 text-sm text-slate-500 dark:border-[#394653] dark:bg-[#29333e]">Não há tipos de equipamento cadastrados para configurar.</p> : <>
+          <section className="mb-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Tipo de equipamento</h2>
+              <span className="text-xs text-slate-500 dark:text-slate-400">A prévia acompanha esta seleção</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
               {tipos.map(tipo => {
                 const ativo = tipoSelecionado === tipo.id;
                 const personalizado = Boolean(configuracoes[tipo.id]);
-                return <button key={tipo.id} type="button" onClick={() => { setTipoSelecionado(tipo.id); setSucesso(""); }} className={`flex w-full items-center justify-between rounded-xl border p-3 text-left transition ${ativo ? "border-[#527b9e] bg-[#eaf1f7] dark:border-[#7799b8] dark:bg-[#304456]" : "border-slate-200 hover:bg-slate-50 dark:border-[#465361] dark:hover:bg-[#303c48]"}`}>
-                  <span className="min-w-0"><span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{nomeTipoEtiqueta(tipo.nome)}</span><span className="block text-xs text-slate-500 dark:text-slate-400">{personalizado ? "Modelo personalizado" : "Usando padrão geral"}</span></span>
-                  {ativo && <span className="text-xs font-bold text-[#315a7d] dark:text-[#a9c5df]">Selecionado</span>}
+                return <button key={tipo.id} type="button" onClick={() => { setTipoSelecionado(tipo.id); setSucesso(""); }} aria-pressed={ativo} className={`rounded-xl border px-4 py-2.5 text-left transition ${ativo ? "border-[#527b9e] bg-[#eaf1f7] dark:border-[#7799b8] dark:bg-[#304456]" : "border-slate-200 hover:bg-slate-50 dark:border-[#465361] dark:hover:bg-[#303c48]"}`}>
+                  <span className="block text-sm font-semibold text-slate-800 dark:text-slate-100">{nomeTipoEtiqueta(tipo.nome)}</span>
+                  <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-slate-400">{personalizado ? "Personalizado" : "Padrão geral"}</span>
                 </button>;
               })}
             </div>
-            <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">Tipos são identificados pelos cadastros existentes. Novos tipos aparecem aqui automaticamente.</p>
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">Tipos são identificados pelos cadastros existentes. Novos tipos aparecem aqui automaticamente.</p>
           </section>
-          <div className="space-y-5">
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(360px,.9fr)]">
+            <section className="order-2 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#394653] dark:bg-[#29333e] lg:order-1">
               <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Campos da etiqueta · {nomeTipoEtiqueta(tipoNome)}</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">O nome é obrigatório. Você pode ativar todos os campos disponíveis e usar as setas para mudar a ordem de impressão.</p>
               <div className="mt-4 space-y-2">
@@ -128,14 +155,23 @@ export default function ConfiguracoesEtiquetasPage() {
               </div>
               <button type="button" onClick={salvar} disabled={salvando || migracaoPendente} className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#173b5e] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#0b2545] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-[#dce8f2] dark:text-[#10253b]">{salvando ? "Salvando..." : "Salvar modelo deste tipo"}</button>
             </section>
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
-              <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Prévia em tempo real</h2>
-              <p className="mt-1 mb-4 text-sm text-slate-500 dark:text-slate-400">Modelo aproximado no tamanho físico de 63,5 × 38,1 mm.</p>
-              <div className="rounded-xl bg-slate-100 p-3 dark:bg-[#202a34]"><EtiquetaVisual item={exemplo} configuracao={{ ...padrao, campos: camposAtivos }} /></div>
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">O rodapé, QR Code, cores e dimensões permanecem iguais em todos os modelos.</p>
+            <section className="order-1 h-fit rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-[#394653] dark:bg-[#29333e] lg:sticky lg:top-5 lg:order-2">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-[#172b43] dark:text-[#eef4ed]">Prévia em tempo real</h2>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{nomeTipoEtiqueta(tipoNome)} · exemplo ilustrativo</p>
+                </div>
+                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Ao vivo</span>
+              </div>
+              <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">Formato proporcional à etiqueta física de 63,5 × 38,1 mm.</p>
+              <div className="rounded-xl bg-slate-100 p-2 sm:p-3 dark:bg-[#202a34]"><EtiquetaVisual item={exemplo} configuracao={{ ...padrao, campos: camposAtivos }} /></div>
+              <div className="mt-3 space-y-1 text-xs text-slate-500 dark:text-slate-400">
+                <p>Os dados de exemplo mudam conforme o tipo selecionado.</p>
+                <p>Alterações nos campos e na ordem aparecem imediatamente.</p>
+              </div>
             </section>
           </div>
-        </div>}
+        </>}
       </div>
       <style jsx global>{`
         .etiqueta { box-sizing: border-box; width: 100%; max-width: 700px; aspect-ratio: 7 / 4; padding: 1.7%; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, sans-serif; }
