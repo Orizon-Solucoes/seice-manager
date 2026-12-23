@@ -1963,3 +1963,86 @@ main > div > header.page-header-plain {
   .usuarios-page .usuarios-account-actions { justify-content: flex-start !important; }
   .usuarios-page .usuarios-account-row { padding: 16px !important; }
 }
+
+
+/* Módulo Etiquetas — mesma linguagem visual das páginas de Patrimônio. */
+.etiquetas-page,
+.etiquetas-modelos-page {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+.etiquetas-content { max-width: 1440px !important; }
+.etiquetas-header {
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 0 18px !important;
+}
+.etiquetas-header p:first-child {
+  color: var(--muted) !important;
+  letter-spacing: .13em;
+}
+.etiquetas-header h1 {
+  color: var(--foreground) !important;
+  font-size: 1.75rem !important;
+  line-height: 1.2 !important;
+  font-weight: 750 !important;
+}
+.etiquetas-header p:last-child { color: var(--muted) !important; }
+.etiquetas-page section:not(.etiquetas-impressao),
+.etiquetas-modelos-page section {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.etiquetas-page input:not([type="checkbox"]),
+.etiquetas-modelos-page input:not([type="checkbox"]),
+.etiquetas-modelos-page select {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border-strong) !important;
+  border-radius: 8px !important;
+}
+.etiquetas-page input::placeholder,
+.etiquetas-modelos-page input::placeholder { color: var(--muted) !important; }
+.etiquetas-page button,
+.etiquetas-modelos-page button {
+  border-radius: 8px !important;
+}
+.etiquetas-page button[class*="bg-[#173b5e]"],
+.etiquetas-modelos-page button[class*="bg-[#173b5e]"] {
+  background: var(--brand) !important;
+  color: var(--brand-ink) !important;
+  border-color: var(--brand) !important;
+}
+.etiquetas-page button[class*="border-[#173b5e]"] {
+  border-color: var(--brand) !important;
+  color: var(--brand) !important;
+  background: var(--surface) !important;
+}
+.etiquetas-modelos-page button[aria-pressed="true"] {
+  background: var(--brand-soft) !important;
+  border-color: var(--brand) !important;
+}
+.etiquetas-modelos-page button[aria-pressed="true"] span {
+  color: var(--brand) !important;
+}
+.etiquetas-page label,
+.etiquetas-modelos-page label,
+.etiquetas-page strong,
+.etiquetas-modelos-page strong,
+.etiquetas-page h2,
+.etiquetas-modelos-page h2 {
+  color: var(--foreground);
+}
+.etiquetas-page .etiquetas-impressao,
+.etiquetas-page .etiquetas-impressao * {
+  box-shadow: none !important;
+}
+@media print {
+  .etiquetas-page { background: #fff !important; }
+}

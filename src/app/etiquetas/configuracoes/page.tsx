@@ -159,9 +159,9 @@ export default function ConfiguracoesEtiquetasPage() {
   }, [equipamentosTipo, tipoSelecionado]);
 
   return (
-    <main className="min-h-screen bg-[#f3f5f7] px-4 py-6 sm:px-7 sm:py-8 dark:bg-[#20262d]">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-6">
+    <main className="etiquetas-modelos-page min-h-screen px-4 py-6 sm:px-7 sm:py-8">
+      <div className="etiquetas-content mx-auto max-w-6xl">
+        <header className="etiquetas-header mb-6">
           <p className="text-xs font-bold uppercase tracking-[.14em] text-[#64819b] dark:text-[#8da9c4]">Gestão / Etiquetas QR Code</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#172b43] dark:text-[#eef4ed]">Modelos de etiquetas</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Configure os campos de cada tipo. O sistema aplica o modelo automaticamente aos equipamentos correspondentes.</p>

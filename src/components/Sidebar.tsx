@@ -58,9 +58,11 @@ export default function Sidebar({ mobileOpen, onClose }: { mobileOpen: boolean; 
       { href: "/em-reparo", label: "Em reparo", icon: "tools", active: pathname.startsWith("/em-reparo") },
       { href: "/historico", label: "Histórico de serviços", icon: "history", active: pathname.startsWith("/historico") },
     ] },
-    { titulo: "Administração", links: [
+    { titulo: "Etiquetas", links: [
       { href: "/etiquetas", label: "Etiquetas QR Code", icon: "tag", active: pathname === "/etiquetas" },
       ...(podeGerenciarUsuarios ? [{ href: "/etiquetas/configuracoes", label: "Modelos de etiquetas", icon: "settings", active: pathname.startsWith("/etiquetas/configuracoes") }] : []),
+    ] },
+    { titulo: "Administração", links: [
       { href: "/cadastros", label: "Cadastros", icon: "plus", active: pathname === "/cadastros" || pathname.startsWith("/cadastros/") },
       { href: "/relatorios/gastos", label: "Relatórios", icon: "chart", active: pathname.startsWith("/relatorios") },
       ...(podeGerenciarUsuarios ? [{ href: "/usuarios", label: "Usuários", icon: "users", active: pathname.startsWith("/usuarios") }] : []),

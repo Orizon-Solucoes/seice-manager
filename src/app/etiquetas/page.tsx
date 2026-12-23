@@ -190,15 +190,15 @@ export default function EtiquetasPage() {
   function obterConfiguracao(item: Etiqueta): ConfiguracaoEtiqueta { return configuracoesPorTipo[normalizarTipoEtiqueta(item.tipo)] || configuracaoPadrao; }
 
   return (
-    <main className="min-h-screen bg-[#f3f5f7] px-4 py-6 sm:px-7 sm:py-8 dark:bg-[#20262d]">
-      <div className="mx-auto max-w-5xl print:hidden">
-        <div className="mb-6">
+    <main className="etiquetas-page min-h-screen px-4 py-6 sm:px-7 sm:py-8">
+      <div className="etiquetas-content mx-auto max-w-6xl print:hidden">
+        <header className="etiquetas-header mb-6">
           <p className="text-xs font-bold uppercase tracking-[.14em] text-[#64819b] dark:text-[#8da9c4]">Patrimônio / Unidade {unidadeAtiva}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#172b43] dark:text-[#eef4ed]">Etiquetas QR Code</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Encontre os equipamentos e selecione os que deseja exportar.</p>
-        </div>
+        </header>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
+        <section className="etiquetas-panel rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-[#394653] dark:bg-[#29333e]">
           <div className="relative">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.8">
               <circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.2 4.2" />
