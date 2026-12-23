@@ -39,6 +39,7 @@ export async function GET() {
     const tiposConhecidos = [
       { id: "chromebook", nome: "Chromebook" },
       { id: "notebook", nome: "Notebook" },
+      { id: "computador", nome: "Computador" },
       { id: "projetor", nome: "Projetor" },
       { id: "catraca", nome: "Catraca" },
       { id: "impressora", nome: "Impressora" },

@@ -7,6 +7,15 @@ import { CAMPOS_ETIQUETA, CONFIGURACAO_ETIQUETA_PADRAO, nomeTipoEtiqueta, type C
 type TipoEquipamento = { id: string; nome: string };
 type EquipamentoCadastro = { id: string; idInterno: number; patrimonio: string; tipo: string; fabricante: string; modelo: string; numeroSerie: string; localizacao: string; mac: string; unidadeId: "CE" | "JP"; detalhes: Record<string, unknown> };
 type CampoDisponivel = { id: CampoEtiquetaId; label: string; descricao: string };
+const CAMPOS_ESPECIFICOS_POR_TIPO: Record<string, CampoDisponivel[]> = {
+  chromebook: [{ id: "numeroEtiqueta", label: "Número da etiqueta (número físico)", descricao: "Número físico identificado no Chromebook." }, { id: "mac", label: "Endereço MAC", descricao: "Identificador de rede do Chromebook." }, { id: "detalhes.saudeBateria", label: "Saúde da bateria", descricao: "Percentual de saúde da bateria." }],
+  notebook: [{ id: "numeroEtiqueta", label: "Número da etiqueta", descricao: "Número físico de identificação." }, { id: "detalhes.processador", label: "Processador", descricao: "Modelo do processador instalado." }, { id: "detalhes.memoriaRam", label: "Memória RAM", descricao: "Capacidade e tipo de memória RAM." }, { id: "detalhes.armazenamento", label: "Armazenamento", descricao: "Tipo e capacidade do armazenamento." }, { id: "detalhes.sistemaOperacional", label: "Sistema operacional", descricao: "Sistema operacional instalado." }, { id: "detalhes.codigoModelo", label: "Código do modelo", descricao: "Código específico do fabricante." }, { id: "mac", label: "Endereço MAC", descricao: "Identificador de rede." }],
+  computador: [{ id: "numeroEtiqueta", label: "Número da etiqueta", descricao: "Número físico de identificação." }, { id: "detalhes.processador", label: "Processador", descricao: "Modelo do processador instalado." }, { id: "detalhes.memoriaRam", label: "Memória RAM", descricao: "Capacidade e tipo de memória RAM." }, { id: "detalhes.armazenamento", label: "Armazenamento", descricao: "Tipo e capacidade do armazenamento." }, { id: "detalhes.placaMae", label: "Placa-mãe", descricao: "Fabricante e modelo da placa-mãe." }, { id: "detalhes.placaVideo", label: "Placa de vídeo", descricao: "Vídeo integrado ou dedicado." }, { id: "detalhes.sistemaOperacional", label: "Sistema operacional", descricao: "Sistema operacional instalado." }, { id: "mac", label: "Endereço MAC", descricao: "Identificador de rede." }, { id: "detalhes.nomeHost", label: "Nome do computador (hostname)", descricao: "Nome do computador na rede." }],
+  projetor: [{ id: "numeroEtiqueta", label: "Número da etiqueta", descricao: "Número físico de identificação." }, { id: "detalhes.tecnologia", label: "Tecnologia", descricao: "Tecnologia de projeção: DLP, LCD, LED etc." }, { id: "detalhes.conexoes", label: "Conexões", descricao: "Entradas e conexões disponíveis." }],
+  catraca: [{ id: "numeroEtiqueta", label: "Número da etiqueta", descricao: "Número físico de identificação." }, { id: "detalhes.tipoControle", label: "Tipo de controle", descricao: "Biometria, cartão, facial etc." }, { id: "detalhes.fabricanteControladora", label: "Fabricante/controladora", descricao: "Fabricante do sistema de controle." }],
+  impressora: [{ id: "numeroEtiqueta", label: "Número da etiqueta", descricao: "Número físico de identificação." }, { id: "detalhes.tecnologiaImpressao", label: "Tecnologia de impressão", descricao: "Laser, jato de tinta etc." }, { id: "detalhes.conexao", label: "Conexão / rede", descricao: "Tipo de conexão ou identificação da rede." }, { id: "detalhes.enderecoIp", label: "Endereço IP", descricao: "Endereço IP configurado." }, { id: "mac", label: "Endereço MAC", descricao: "Identificador de rede." }, { id: "detalhes.paginasImpressas", label: "Páginas impressas", descricao: "Contador de páginas." }, { id: "detalhes.dataInstalacao", label: "Data de instalação", descricao: "Data em que foi instalada." }],
+  "access-point": [{ id: "numeroEtiqueta", label: "Número da etiqueta", descricao: "Número físico de identificação." }, { id: "detalhes.bloco", label: "Bloco / setor", descricao: "Bloco ou setor de instalação." }, { id: "detalhes.macAddress", label: "MAC Address", descricao: "Identificador físico de rede." }, { id: "detalhes.potenciaDbm", label: "Potência (dBm)", descricao: "Potência de transmissão configurada." }],
+};
 const TOKEN_PREVIA = "00000000-0000-4000-8000-000000000001";
 function textoCampo(valor: unknown): string { return valor === null || valor === undefined || typeof valor === "object" ? "" : String(valor).trim(); }
 function chaveNormalizada(chave: string): string { return chave.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/([a-z0-9])([A-Z])/g, "$1$2").replace(/[^a-zA-Z0-9]/g, "").toLowerCase(); }
@@ -75,28 +84,23 @@ export default function ConfiguracoesEtiquetasPage() {
 
   const equipamentosTipo = useMemo(() => equipamentos.filter(item => item.tipo === tipoSelecionado), [equipamentos, tipoSelecionado]);
   const camposDisponiveis = useMemo<CampoDisponivel[]>(() => {
+    const camposEspecificos = CAMPOS_ESPECIFICOS_POR_TIPO[tipoSelecionado] || [];
     const fixos = CAMPOS_ETIQUETA.filter(campo => {
-      if (["nome", "patrimonio", "identificador", "fabricante", "modelo"].includes(campo.id)) return true;
-      return equipamentosTipo.some(item => {
-        if (campo.id === "numeroEtiqueta") return Boolean(item.detalhes.numeroEtiqueta ?? item.detalhes.numeroChromebook);
-        if (campo.id === "numeroSerie") return Boolean(item.numeroSerie);
-        if (campo.id === "mac") return Boolean(item.mac || item.detalhes.mac || item.detalhes.macAddress || item.detalhes.mac_address || item.detalhes.enderecoMac);
-        if (campo.id === "setor") return Boolean(item.detalhes.setor || item.localizacao);
-        return false;
-      });
+      if (["nome", "patrimonio", "identificador", "fabricante", "modelo", "numeroEtiqueta"].includes(campo.id)) return true;
+      if (campo.id === "numeroSerie") return equipamentosTipo.some(item => Boolean(item.numeroSerie));
+      if (campo.id === "mac") return equipamentosTipo.some(item => Boolean(item.mac || item.detalhes.mac || item.detalhes.macAddress || item.detalhes.mac_address || item.detalhes.enderecoMac)) || camposEspecificos.some(item => item.id === "mac");
+      if (campo.id === "setor") return equipamentosTipo.some(item => Boolean(item.detalhes.setor || item.localizacao));
+      return false;
     }).map(campo => ({ id: campo.id, label: campo.label, descricao: campo.descricao }));
     const chaves = new Set<string>();
     equipamentosTipo.forEach(item => Object.keys(item.detalhes || {}).forEach(chave => chaves.add(chave)));
-    const equivalentesFixos = new Set<string>(fixos.map(campo => campo.id));
-    const dinamicos = Array.from(chaves)
-      .filter(chave => !campoDetalheIgnorado(chave) && (!CAMPOS_PADRAO_EQUIVALENTES[chaveNormalizada(chave)] || !equivalentesFixos.has(CAMPOS_PADRAO_EQUIVALENTES[chaveNormalizada(chave)])))
+    const idsConhecidos = new Set([...fixos, ...camposEspecificos].map(campo => campo.id));
+    const dinamicos = Array.from(chaves).filter(chave => !campoDetalheIgnorado(chave)).map(chave => "detalhes." + chave)
+      .filter(id => !idsConhecidos.has(id) && !CAMPOS_PADRAO_EQUIVALENTES[chaveNormalizada(id.slice(9))])
       .sort((a, b) => a.localeCompare(b, "pt-BR"))
-      .map(chave => ({
-        id: "detalhes." + chave, label: rotuloDetalhe(chave),
-        descricao: "Campo específico encontrado nos cadastros deste tipo.",
-      }));
-    return [...fixos, ...dinamicos];
-  }, [equipamentosTipo]);
+      .map(id => ({ id, label: rotuloDetalhe(id.slice(9)), descricao: "Campo adicional encontrado nos cadastros deste tipo." }));
+    return [...fixos, ...camposEspecificos.filter(campo => !fixos.some(fixo => fixo.id === campo.id)), ...dinamicos];
+  }, [equipamentosTipo, tipoSelecionado]);
   const idsDisponiveis = useMemo(() => new Set(camposDisponiveis.map(campo => campo.id)), [camposDisponiveis]);
   const camposAtivos = (configuracoes[tipoSelecionado] || padrao.campos).filter(id => idsDisponiveis.has(id));
   const tipoNome = tipos.find(tipo => tipo.id === tipoSelecionado)?.nome || tipoSelecionado;

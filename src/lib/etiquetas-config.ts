@@ -20,7 +20,7 @@ export function normalizarConfiguracaoEtiqueta(valor: unknown): ConfiguracaoEtiq
   if (!valor || typeof valor !== "object" || Array.isArray(valor)) return CONFIGURACAO_ETIQUETA_PADRAO;
   const entrada = valor as Record<string, unknown>;
   const permitidos = new Set<string>(CAMPOS_ETIQUETA.map(campo => campo.id));
-  const campos = Array.isArray(entrada.campos) ? entrada.campos.filter((campo): campo is CampoEtiquetaId => typeof campo === "string" && (permitidos.has(campo) || /^detalhes\\.[a-zA-Z0-9_-]{1,80}$/.test(campo))) : [...CONFIGURACAO_ETIQUETA_PADRAO.campos];
+  const campos = Array.isArray(entrada.campos) ? entrada.campos.filter((campo): campo is CampoEtiquetaId => typeof campo === "string" && (permitidos.has(campo) || /^detalhes\.[a-zA-Z0-9_-]{1,80}$/.test(campo))) : [...CONFIGURACAO_ETIQUETA_PADRAO.campos];
   const unicos = [...new Set(campos)].slice(0, 40);
   if (!unicos.includes("nome")) unicos.unshift("nome");
   return { campos: unicos, rodape: typeof entrada.rodape === "string" && entrada.rodape.trim() ? entrada.rodape.trim().slice(0, 70) : CONFIGURACAO_ETIQUETA_PADRAO.rodape };
