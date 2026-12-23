@@ -151,8 +151,27 @@ export default function EtiquetasPage() {
       ? atual.filter(id => !idsVisiveis.includes(id))
       : [...new Set([...atual, ...idsVisiveis])]);
   }
-  function imprimir() {
-    if (selecionados.length) window.print();
+  async function imprimir() {
+    if (!selecionados.length) return;
+    setErro("");
+    try {
+      const imagens = Array.from(document.querySelectorAll<HTMLImageElement>(".etiquetas-impressao .etiqueta-qr"));
+      await Promise.all(imagens.map(async imagem => {
+        if (!imagem.complete) {
+          await new Promise<void>((resolve, reject) => {
+            imagem.addEventListener("load", () => resolve(), { once: true });
+            imagem.addEventListener("error", () => reject(new Error("Um ou mais QR Codes não puderam ser carregados. Confira sua conexão e tente imprimir novamente.")), { once: true });
+          });
+        }
+        if (!imagem.naturalWidth) {
+          throw new Error("Um ou mais QR Codes não puderam ser carregados. Confira sua conexão e tente imprimir novamente.");
+        }
+        if (typeof imagem.decode === "function") await imagem.decode();
+      }));
+      window.print();
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Não foi possível preparar os QR Codes para impressão.");
+    }
   }
   async function salvarPngSelecionadas() {
     if (!paraImprimir.length || salvandoPng) return;
