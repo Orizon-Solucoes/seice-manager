@@ -55,7 +55,7 @@ async function gerarPng(item: Etiqueta, configuracao: ConfiguracaoEtiqueta) {
   const x = 590;
   const maxWidth = 765;
   const lineHeight = configuracao.campos.length > 4 ? 34 : 43;
-  const topoDados = 165;
+  const topoDados = 178;
   ctx.font = "30px Arial";
   ctx.textBaseline = "top";
   const campos = obterCamposEtiqueta(item, configuracao).map(campo => {
@@ -329,6 +329,10 @@ export default function EtiquetasPage() {
             display: flex !important;
             flex-direction: column !important;
             padding: 1.3mm !important;
+            border: 0 !important;
+            outline: 0 !important;
+            box-shadow: none !important;
+            filter: none !important;
             background: #fff !important;
             color: #172b43 !important;
             break-inside: avoid !important;
@@ -355,7 +359,7 @@ export default function EtiquetasPage() {
           }
           .etiqueta-corpo {
             display: flex !important;
-            align-items: center !important;
+            align-items: flex-start !important;
             gap: 1.2mm !important;
             flex: 1 1 auto !important;
             min-height: 0 !important;
@@ -375,10 +379,10 @@ export default function EtiquetasPage() {
             align-self: stretch !important;
             display: flex !important;
             flex-direction: column !important;
-            justify-content: center !important;
+            justify-content: flex-start !important;
             align-items: flex-start !important;
             gap: .7mm !important;
-            padding: .4mm 0 !important;
+            padding: 0 !important;
             font-size: 5.5pt !important;
             line-height: 1.05 !important;
             overflow-wrap: anywhere !important;
