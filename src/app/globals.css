@@ -1791,3 +1791,41 @@ main > div > header.page-header-plain {
   background: transparent !important;
   box-shadow: none !important;
 }
+
+
+/* Página Cadastros: cartões neutros e textos com contraste em ambos os temas. */
+.cadastros-page {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+.cadastros-page .cadastro-eyebrow,
+.cadastros-page .cadastro-card-description {
+  color: var(--muted) !important;
+}
+.cadastros-page .cadastro-heading,
+.cadastros-page .cadastro-card-title {
+  color: var(--foreground) !important;
+}
+.cadastros-page .cadastro-subheading {
+  color: var(--muted) !important;
+}
+.cadastros-page a.cadastro-card {
+  display: block;
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+  box-shadow: var(--shadow-card) !important;
+  text-decoration: none;
+}
+.cadastros-page a.cadastro-card:hover {
+  background: var(--surface-raised) !important;
+  border-color: var(--brand) !important;
+  box-shadow: var(--shadow-float) !important;
+}
+.cadastros-page .cadastro-icon {
+  background: var(--surface-muted) !important;
+  color: var(--brand) !important;
+}
+.cadastros-page .cadastro-card-action {
+  color: var(--brand) !important;
+}
