@@ -168,6 +168,7 @@ export default function EquipamentosLista({
         item.numeroSerie,
         item.localizacao,
         item.observacoes,
+        String(item.detalhes?.usuarioResponsavel ?? ""),
         String(item.detalhes?.numeroChromebook ?? ""),
         String(item.detalhes?.mac ?? ""),
         String(item.detalhes?.conexao ?? ""),

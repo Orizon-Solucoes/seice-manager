@@ -443,6 +443,7 @@ export default function CadastroPage() {
                   {campoDetalhe("sistemaOperacional", "Sistema operacional", "Ex.: Windows 11 Pro")}
                   {campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}
                   {campoDetalhe("nomeHost", "Nome do computador (hostname)", "Ex.: SEICE-SECRETARIA-01")}
+                  {campoDetalhe("usuarioResponsavel", "Usuário responsável", "Nome de quem utiliza o computador")}
                 </>
               )}
 
