@@ -90,7 +90,6 @@ export default function DetalhesEquipamentoPage() {
   useEffect(() => {
     if (!equipamento?.unidadeId) return;
     let ativo = true;
-    setEtiqueta(null);
     fetch(`/api/etiquetas?unidade=${encodeURIComponent(equipamento.unidadeId)}`, {
       cache: "no-store",
       credentials: "same-origin",
@@ -179,7 +178,7 @@ export default function DetalhesEquipamentoPage() {
                 </div>}
               </section>
             )}
-            {etiqueta && (
+            {etiqueta && equipamento && etiqueta.id === equipamento.id && (
               <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-[#505057] dark:bg-[#1c2a33] sm:p-7">
                 <div className="mb-5">
                   <h2 className="text-lg font-bold leading-6 text-gray-900 dark:text-white">Etiqueta do equipamento</h2>
