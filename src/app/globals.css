@@ -1829,3 +1829,137 @@ main > div > header.page-header-plain {
 .cadastros-page .cadastro-card-action {
   color: var(--brand) !important;
 }
+
+
+/* Administração de usuários — alinhada ao padrão visual das páginas de patrimônio. */
+.usuarios-page {
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+.usuarios-page > div {
+  max-width: 1440px !important;
+  gap: 20px !important;
+}
+.usuarios-page .usuarios-header {
+  border: 0 !important;
+  border-bottom: 1px solid var(--border) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 2px 0 18px !important;
+  margin-bottom: 2px;
+}
+.usuarios-page .usuarios-eyebrow {
+  color: var(--muted) !important;
+  letter-spacing: .13em;
+}
+.usuarios-page .usuarios-title,
+.usuarios-page h2,
+.usuarios-page .usuarios-account-row p:first-child {
+  color: var(--foreground) !important;
+}
+.usuarios-page .usuarios-description,
+.usuarios-page .usuarios-account-row p:not(:first-child),
+.usuarios-page .usuarios-page-note {
+  color: var(--muted) !important;
+}
+.usuarios-page .usuarios-count,
+.usuarios-page .usuarios-panel {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.usuarios-page .usuarios-count strong { color: var(--foreground) !important; }
+.usuarios-page .usuarios-panel > div:first-child {
+  border-color: var(--border) !important;
+}
+.usuarios-page .usuarios-field {
+  min-height: 42px;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 8px !important;
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+}
+.usuarios-page .usuarios-field::placeholder { color: var(--muted) !important; opacity: .8; }
+.usuarios-page .usuarios-field:focus {
+  border-color: var(--brand) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent) !important;
+}
+.usuarios-page label > span:first-child { color: var(--foreground) !important; }
+.usuarios-page button {
+  min-height: 36px;
+  border-radius: 8px !important;
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+.usuarios-page button[type="submit"],
+.usuarios-page button.bg-gray-900 {
+  background: var(--brand) !important;
+  color: var(--brand-ink) !important;
+  border: 1px solid var(--brand) !important;
+  box-shadow: none !important;
+}
+.usuarios-page button[type="submit"]:hover,
+.usuarios-page button.bg-gray-900:hover {
+  background: var(--brand-strong) !important;
+  border-color: var(--brand-strong) !important;
+}
+.usuarios-page button:not([type="submit"]):not(.bg-gray-900) {
+  background: var(--surface) !important;
+  color: var(--foreground) !important;
+  border: 1px solid var(--border-strong) !important;
+}
+.usuarios-page button:not([type="submit"]):not(.bg-gray-900):hover {
+  background: var(--surface-muted) !important;
+  border-color: var(--brand) !important;
+}
+.usuarios-page .usuarios-account-row {
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+  gap: 16px !important;
+  padding: 18px 20px !important;
+}
+.usuarios-page .usuarios-account-row > div:first-child > div:first-child {
+  background: var(--surface-muted) !important;
+  color: var(--brand) !important;
+  border-color: var(--border) !important;
+}
+.usuarios-page .usuarios-account-actions {
+  max-width: 100%;
+  gap: 8px !important;
+}
+.usuarios-page .usuarios-account-actions select {
+  min-height: 36px;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 8px !important;
+  background: var(--background) !important;
+  color: var(--foreground) !important;
+  padding: 6px 28px 6px 10px !important;
+}
+.usuarios-page [role="status"],
+.usuarios-page [role="alert"] {
+  border-radius: 9px !important;
+}
+.usuarios-page .usuarios-panel .text-gray-500,
+.usuarios-page .usuarios-panel .text-gray-600,
+.usuarios-page .usuarios-panel .text-gray-700,
+.usuarios-page .usuarios-panel .text-gray-800,
+.usuarios-page .usuarios-panel .text-gray-900,
+.usuarios-page .usuarios-panel .text-gray-200,
+.usuarios-page .usuarios-panel .text-gray-300,
+.usuarios-page .usuarios-panel .text-gray-400 {
+  color: var(--muted) !important;
+}
+.usuarios-page .usuarios-panel h2,
+.usuarios-page .usuarios-panel label > span:first-child,
+.usuarios-page .usuarios-panel .usuarios-account-row p:first-child {
+  color: var(--foreground) !important;
+}
+@media (max-width: 1023px) {
+  .usuarios-page .usuarios-layout { grid-template-columns: minmax(0, 1fr) !important; }
+}
+@media (max-width: 640px) {
+  .usuarios-page .usuarios-account-actions { justify-content: flex-start !important; }
+  .usuarios-page .usuarios-account-row { padding: 16px !important; }
+}

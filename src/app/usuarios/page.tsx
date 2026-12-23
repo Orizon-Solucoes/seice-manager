@@ -15,9 +15,8 @@ type Usuario = {
 };
 type NovoUsuario = { id: string; nome: string; usuario: string; perfil: string; unidadeId: string; precisaAtivar: boolean };
 
-const campo =
-  "w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-gray-500 focus:ring-2 focus:ring-gray-500/10 dark:border-[#45454a] dark:bg-[#303035] dark:text-gray-100";
-const cartao = "rounded-xl border border-gray-200 bg-white dark:border-[#48484d] dark:bg-[#303035]";
+const campo = "usuarios-field w-full rounded-lg border px-3.5 py-2.5 text-sm outline-none transition";
+const cartao = "usuarios-panel rounded-xl border";
 function dataBR(valor: string) {
   if (!valor) return "—";
   const data = new Date(valor);
@@ -204,15 +203,15 @@ export default function UsuariosPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-100 p-4 sm:p-6 lg:p-8 dark:bg-[#3a3a3f]">
+    <main className="usuarios-page min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-6xl space-y-5">
-        <header className="flex flex-col gap-3 border-b border-gray-200 pb-5 sm:flex-row sm:items-end sm:justify-between dark:border-[#55555a]">
+        <header className="usuarios-header flex flex-col gap-3 pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gray-700 dark:text-gray-300">Administração</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl dark:text-white">Usuários</h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-gray-600 dark:text-gray-300">Gerencie o acesso ao sistema. Senhas não ficam visíveis para administradores.</p>
+            <p className="usuarios-eyebrow text-xs font-semibold uppercase tracking-[0.14em]">Administração</p>
+            <h1 className="usuarios-title mt-1 text-2xl font-bold tracking-tight sm:text-3xl">Usuários</h1>
+            <p className="usuarios-description mt-1.5 max-w-2xl text-sm">Gerencie o acesso ao sistema. Senhas não ficam visíveis para administradores.</p>
           </div>
-          <div className="flex items-center gap-2 self-start rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-600 sm:self-auto dark:border-[#55555a] dark:bg-[#303035] dark:text-gray-300">
+          <div className="usuarios-count flex items-center gap-2 self-start rounded-lg border px-3 py-2 text-sm sm:self-auto">
             <span className="h-2 w-2 rounded-full bg-gray-500" />
             <span><strong className="font-semibold text-gray-900 dark:text-white">{usuarios.length}</strong> conta(s)</span>
           </div>
@@ -237,7 +236,7 @@ export default function UsuariosPage() {
         )}
 
         {editando && (
-          <section className={cartao + " p-5"}>
+          <section className={cartao + " usuarios-form-panel p-5"}>
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300">Editar conta</p>
@@ -281,7 +280,7 @@ export default function UsuariosPage() {
           </section>
         )}
 
-        <div className="grid items-start gap-5 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.4fr)]">
+        <div className="usuarios-layout grid items-start gap-5 lg:grid-cols-[minmax(320px,0.72fr)_minmax(0,1.55fr)]">
           <section className={cartao + " p-5"}>
             <div className="mb-5">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-700 dark:text-gray-300">Nova conta</p>
@@ -320,7 +319,7 @@ export default function UsuariosPage() {
             </form>
           </section>
 
-          <section className={cartao + " overflow-hidden"}>
+          <section className={cartao + " usuarios-list-panel overflow-hidden"}>
             <div className="flex flex-col gap-3 border-b border-gray-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-[#48484d]">
               <div>
                 <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Contas cadastradas</h2>
@@ -338,7 +337,7 @@ export default function UsuariosPage() {
             ) : (
               <div className="divide-y divide-gray-100 dark:divide-[#48484d]">
                 {usuarios.map((item) => (
-                  <article key={item.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <article key={item.id} className="usuarios-account-row flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-sm font-semibold text-gray-700 dark:border-[#55555a] dark:bg-[#25252a] dark:text-gray-200">{(item.nome[0] || "U").toUpperCase()}</div>
                       <div className="min-w-0">
@@ -347,7 +346,7 @@ export default function UsuariosPage() {
                         <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">Criado em {dataBR(String(item.criadoEm))}</p>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                    <div className="usuarios-account-actions flex flex-wrap items-center gap-2 sm:justify-end">
                       <span className="rounded-md bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 dark:bg-[#414146] dark:text-gray-200">{item.perfil === "admin" || item.perfil === "admin_geral" ? "Administrador" : "Usuário"}</span>
                       {!item.proprioUsuario && (
                         <select aria-label={"Perfil de " + item.nome} className="rounded-md border border-gray-300 bg-white px-2 py-1.5 text-xs text-gray-800 dark:border-[#55555a] dark:bg-[#303035] dark:text-gray-100" value={item.perfil === "admin" || item.perfil === "admin_geral" ? "admin" : "usuario"} onChange={(e) => void alterarPerfil(item, e.target.value)}>
