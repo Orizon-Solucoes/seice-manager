@@ -165,7 +165,7 @@ export default function ConfiguracoesEtiquetasPage() {
           <p className="text-xs font-bold uppercase tracking-[.14em] text-[#64819b] dark:text-[#8da9c4]">Gestão / Etiquetas QR Code</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#172b43] dark:text-[#eef4ed]">Modelos de etiquetas</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Configure os campos de cada tipo. O sistema aplica o modelo automaticamente aos equipamentos correspondentes.</p>
-        </div>
+        </header>
         {migracaoPendente && <div className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">Execute a migração <strong>2026-12-14-etiquetas-por-tipo.sql</strong> no banco do SEICE Manager.</div>}
         {erro && <p role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{erro}</p>}
         {sucesso && <p role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{sucesso}</p>}
