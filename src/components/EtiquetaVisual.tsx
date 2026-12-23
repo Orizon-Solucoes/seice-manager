@@ -17,7 +17,7 @@ export default function EtiquetaVisual({ item, configuracao, className = "" }: {
       .etiqueta-cabecalho span { color: #f2c300; font-weight: 800; }
       .etiqueta-corpo { display: flex; align-items: flex-start; gap: 2%; flex: 1 1 auto; min-height: 0; padding: 1% 0; }
       .etiqueta-qr { display: block; width: 35%; aspect-ratio: 1; flex: 0 0 35%; background: #fff; padding: 1%; object-fit: contain; }
-      .etiqueta-dados { min-width: 0; align-self: flex-start; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 1.3%; padding: 0; overflow-wrap: anywhere; color: #000; font-size: clamp(7px, 1vw, 14px); line-height: 1.15; }
+      .etiqueta-dados { min-width: 0; align-self: flex-start; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 1.3%; padding: 1% 0 0; overflow-wrap: anywhere; color: #000; font-size: clamp(7px, 1vw, 14px); line-height: 1.15; }
       .etiqueta-dados > * { font-size: inherit; line-height: inherit; font-weight: 400; }
       .etiqueta-dados .etiqueta-nome { font-weight: 700; }
       .etiqueta footer { flex: 0 0 auto; border-top: .25mm solid #cbd5df; padding-top: .8%; color: #000; font-size: clamp(6px, .8vw, 11px); font-weight: 800; text-align: center; }

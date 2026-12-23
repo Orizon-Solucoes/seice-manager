@@ -55,7 +55,7 @@ async function gerarPng(item: Etiqueta, configuracao: ConfiguracaoEtiqueta) {
   const x = 590;
   const maxWidth = 765;
   const lineHeight = configuracao.campos.length > 4 ? 34 : 43;
-  const topoDados = 178;
+  const topoDados = 186;
   ctx.font = "30px Arial";
   ctx.textBaseline = "top";
   const campos = obterCamposEtiqueta(item, configuracao).map(campo => {
@@ -401,7 +401,7 @@ export default function EtiquetasPage() {
             justify-content: flex-start !important;
             align-items: flex-start !important;
             gap: .7mm !important;
-            padding: 0 !important;
+            padding: .8mm 0 0 !important;
             font-size: 5.5pt !important;
             line-height: 1.05 !important;
             overflow-wrap: anywhere !important;
