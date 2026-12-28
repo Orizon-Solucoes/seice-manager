@@ -2072,16 +2072,16 @@ main:not(.seice-login-v2) a[class*=text-teal-],main:not(.seice-login-v2) a[class
 
 /* Ações de exclusão em todas as telas. */
 :root {
-  --delete-bg: #fef2f2;
-  --delete-text: #b91c1c;
-  --delete-border: #fca5a5;
+  --delete-bg: #dc2626;
+  --delete-text: #ffffff;
+  --delete-border: #dc2626;
   --delete-hover: #dc2626;
   --delete-hover-text: #ffffff;
 }
 .dark {
-  --delete-bg: #451a1a;
-  --delete-text: #fca5a5;
-  --delete-border: #991b1b;
+  --delete-bg: #dc2626;
+  --delete-text: #ffffff;
+  --delete-border: #dc2626;
   --delete-hover: #b91c1c;
   --delete-hover-text: #ffffff;
 }
