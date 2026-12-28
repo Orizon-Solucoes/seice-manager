@@ -12,6 +12,37 @@ export default function EtiquetaVisual({ item, configuracao, className = "" }: {
       <footer>{configuracao.rodape}</footer>
     </article>
     <style jsx global>{`
+      /* Mantém a etiqueta legível em todas as prévias, inclusive no tema escuro. */
+      main:not(.seice-login-v2) article.etiqueta {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        filter: none !important;
+        color-scheme: light;
+      }
+      main:not(.seice-login-v2) article.etiqueta .etiqueta-cabecalho {
+        background: #e8edf2 !important;
+        color: #172b43 !important;
+      }
+      main:not(.seice-login-v2) article.etiqueta .etiqueta-cabecalho strong {
+        background: transparent !important;
+        color: #172b43 !important;
+      }
+      main:not(.seice-login-v2) article.etiqueta .etiqueta-cabecalho span {
+        background: transparent !important;
+        color: #8a6d00 !important;
+      }
+      main:not(.seice-login-v2) article.etiqueta .etiqueta-corpo,
+      main:not(.seice-login-v2) article.etiqueta .etiqueta-dados,
+      main:not(.seice-login-v2) article.etiqueta .etiqueta-dados *,
+      main:not(.seice-login-v2) article.etiqueta footer {
+        background: transparent !important;
+        color: #000000 !important;
+      }
+      main:not(.seice-login-v2) article.etiqueta .etiqueta-qr {
+        background: #ffffff !important;
+      }
       /* A etiqueta é um material de impressão: não herda superfícies do tema da aplicação. */
       main:not(.seice-login-v2) .etiquetas-impressao article.etiqueta {
         background: #ffffff !important;
