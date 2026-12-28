@@ -52,7 +52,7 @@ export default function AlterarSenhaPage() {
   const campo = "min-h-12 w-full rounded-lg border border-[#dcdcd5] bg-white px-4 py-3 text-sm text-[#252620] outline-none transition placeholder:text-[#999a91] focus:border-[#77786f] focus:ring-3 focus:ring-black/5 dark:border-[#4a4d44] dark:bg-[#1c1e19] dark:text-white dark:placeholder:text-[#858a7e] dark:focus:border-[#a9aea4]";
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-7">
+    <div className="seice-account-page mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-7">
       <header className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#77786f] dark:text-[#a9aea4]">Conta e segurança</p>
         <h1 className="text-2xl font-bold tracking-tight text-[#252620] dark:text-[#f1f2ed]">Alterar senha</h1>

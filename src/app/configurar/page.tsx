@@ -69,11 +69,11 @@ export default function ConfigurarPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-100 px-4 text-gray-900 transition-colors dark:bg-[#3a3a3f] dark:text-gray-100">
+    <main className="seice-setup-page flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-sm transition-colors dark:border-[#5a5a60] dark:bg-[#444449]">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
-            Chromebook Manager
+            SEICE Manager
           </h1>
 
           <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">

@@ -2046,3 +2046,26 @@ main > div > header.page-header-plain {
 @media print {
   .etiquetas-page { background: #fff !important; }
 }
+
+
+/* Identidade visual unificada SEICE Manager */
+main:not(.seice-login-v2) { background:var(--background)!important; color:var(--foreground)!important; }
+main:not(.seice-login-v2) h1,main:not(.seice-login-v2) h2,main:not(.seice-login-v2) h3 { color:var(--foreground); }
+main:not(.seice-login-v2) > div > header { background:transparent!important; border:0!important; border-bottom:1px solid var(--border)!important; border-radius:0!important; box-shadow:none!important; }
+main:not(.seice-login-v2) section,main:not(.seice-login-v2) article { background-color:var(--surface)!important; color:var(--foreground)!important; border-color:var(--border)!important; box-shadow:var(--shadow-card,none); }
+main:not(.seice-login-v2) input:not([type=checkbox]):not([type=radio]):not([type=file]),main:not(.seice-login-v2) select,main:not(.seice-login-v2) textarea,.seice-account-page input,.seice-auth-page input,.seice-setup-page input { background:var(--background)!important; color:var(--foreground)!important; border:1px solid var(--border-strong)!important; border-radius:8px!important; }
+main:not(.seice-login-v2) input::placeholder,main:not(.seice-login-v2) textarea::placeholder { color:var(--muted)!important; opacity:.82; }
+main:not(.seice-login-v2) input:focus,main:not(.seice-login-v2) select:focus,main:not(.seice-login-v2) textarea:focus { outline:none; border-color:var(--brand)!important; box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)!important; }
+main:not(.seice-login-v2) button,main:not(.seice-login-v2) a[class*=rounded],.seice-account-page button,.seice-auth-page button,.seice-setup-page button { border-radius:8px; transition:background-color .16s ease,border-color .16s ease,color .16s ease; }
+main:not(.seice-login-v2) button[class*=bg-blue-],main:not(.seice-login-v2) button[class*=bg-indigo-],main:not(.seice-login-v2) button[class*=bg-\\[\\#173b5e\\]],main:not(.seice-login-v2) button[class*=bg-gray-900],main:not(.seice-login-v2) button[class*=bg-slate-900],main:not(.seice-login-v2) a[class*=bg-blue-],main:not(.seice-login-v2) a[class*=bg-\\[\\#173b5e\\]],.seice-account-page button[type=submit],.seice-auth-page button[type=submit],.seice-setup-page button[type=submit] { background:var(--brand)!important; border-color:var(--brand)!important; color:var(--brand-ink)!important; }
+main:not(.seice-login-v2) a[class*=text-teal-],main:not(.seice-login-v2) a[class*=text-cyan-],main:not(.seice-login-v2) a[class*=text-blue-] { color:var(--brand)!important; }
+.seice-auth-page,.seice-setup-page,.seice-account-page { background:var(--background)!important; color:var(--foreground)!important; }
+.seice-auth-page>section,.seice-setup-page>div,.seice-account-page section { background:var(--surface)!important; color:var(--foreground)!important; border:1px solid var(--border)!important; border-radius:14px!important; box-shadow:var(--shadow-card,none)!important; }
+.seice-auth-page>section>div:first-child { background:var(--brand)!important; color:var(--brand-ink)!important; }
+.seice-auth-page>section>div:first-child * { color:var(--brand-ink)!important; }
+.seice-auth-page label,.seice-setup-page label { color:var(--foreground)!important; }
+.seice-setup-page h1,.seice-setup-page p { color:var(--foreground)!important; }
+.seice-qr-page { background:var(--background)!important; color:var(--foreground)!important; }
+.seice-qr-page>section { background:var(--surface)!important; color:var(--foreground)!important; border-color:var(--border)!important; border-radius:14px!important; }
+.seice-qr-page h1,.seice-qr-page h2,.seice-qr-page p,.seice-qr-page strong { color:var(--foreground)!important; }
+@media(max-width:640px){main:not(.seice-login-v2){padding-left:16px!important;padding-right:16px!important;}main:not(.seice-login-v2) section{border-radius:10px!important;}}

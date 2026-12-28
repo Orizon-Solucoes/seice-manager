@@ -88,7 +88,7 @@ export default function ConsultaQrPage() {
   }, [params.token]);
 
   return (
-    <main className="min-h-screen bg-[#f3f5f7] px-4 py-8 dark:bg-[#20262d]">
+    <main className="seice-qr-page min-h-screen px-4 py-8">
       <section className="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-[#394653] dark:bg-[#29333e] sm:p-8">
         <p className="text-xs font-bold uppercase tracking-[.14em] text-[#64819b] dark:text-[#a9c5df]">SEICE Manager · Patrimônio</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#172b43] dark:text-[#eef4ed]">Consulta de equipamento</h1>
