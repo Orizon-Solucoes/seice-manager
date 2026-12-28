@@ -2052,7 +2052,7 @@ main > div > header.page-header-plain {
 main:not(.seice-login-v2) { background:var(--background)!important; color:var(--foreground)!important; }
 main:not(.seice-login-v2) h1,main:not(.seice-login-v2) h2,main:not(.seice-login-v2) h3 { color:var(--foreground); }
 main:not(.seice-login-v2) > div > header { background:transparent!important; border:0!important; border-bottom:1px solid var(--border)!important; border-radius:0!important; box-shadow:none!important; }
-main:not(.seice-login-v2) section,main:not(.seice-login-v2) article { background-color:var(--surface)!important; color:var(--foreground)!important; border-color:var(--border)!important; box-shadow:var(--shadow-card,none); }
+main:not(.seice-login-v2) section:not(.etiquetas-impressao),main:not(.seice-login-v2) article { background-color:var(--surface)!important; color:var(--foreground)!important; border-color:var(--border)!important; box-shadow:var(--shadow-card,none); }
 main:not(.seice-login-v2) input:not([type=checkbox]):not([type=radio]):not([type=file]),main:not(.seice-login-v2) select,main:not(.seice-login-v2) textarea,.seice-account-page input,.seice-auth-page input,.seice-setup-page input { background:var(--background)!important; color:var(--foreground)!important; border:1px solid var(--border-strong)!important; border-radius:8px!important; }
 main:not(.seice-login-v2) input::placeholder,main:not(.seice-login-v2) textarea::placeholder { color:var(--muted)!important; opacity:.82; }
 main:not(.seice-login-v2) input:focus,main:not(.seice-login-v2) select:focus,main:not(.seice-login-v2) textarea:focus { outline:none; border-color:var(--brand)!important; box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 18%,transparent)!important; }
@@ -2068,4 +2068,4 @@ main:not(.seice-login-v2) a[class*=text-teal-],main:not(.seice-login-v2) a[class
 .seice-qr-page { background:var(--background)!important; color:var(--foreground)!important; }
 .seice-qr-page>section { background:var(--surface)!important; color:var(--foreground)!important; border-color:var(--border)!important; border-radius:14px!important; }
 .seice-qr-page h1,.seice-qr-page h2,.seice-qr-page p,.seice-qr-page strong { color:var(--foreground)!important; }
-@media(max-width:640px){main:not(.seice-login-v2){padding-left:16px!important;padding-right:16px!important;}main:not(.seice-login-v2) section{border-radius:10px!important;}}
+@media(max-width:640px){main:not(.seice-login-v2){padding-left:16px!important;padding-right:16px!important;}main:not(.seice-login-v2) section:not(.etiquetas-impressao){border-radius:10px!important;}}
