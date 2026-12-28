@@ -6,36 +6,13 @@ import { useUnidade } from "@/components/UnidadeProvider";
 import { STATUS_EQUIPAMENTOS } from "@/lib/status-equipamentos";
 
 const TIPOS = [
-  {
-    valor: "chromebook",
-    nome: "Chromebook",
-    descricao: "Número do Chromebook, MAC e dados de identificação.",
-  },
-  {
-    valor: "notebook",
-    nome: "Notebook",
-    descricao: "Processador, memória RAM, armazenamento e sistema operacional.",
-  },
-  {
-    valor: "computador",
-    nome: "Computadores",
-    descricao: "Computadores de mesa: processador, memória, armazenamento, placa-mãe e componentes internos.",
-  },
-  {
-    valor: "projetor",
-    nome: "Projetor",
-    descricao: "Tecnologia, conexões e localização.",
-  },
-  {
-    valor: "catraca",
-    nome: "Catraca",
-    descricao: "Fabricante, modelo, tipo de controle e localização.",
-  },
-  {
-    valor: "impressora",
-    nome: "Impressora",
-    descricao: "Tecnologia de impressão, conexão e endereço IP.",
-  },
+  { valor: "chromebook", nome: "Chromebook" },
+  { valor: "notebook", nome: "Notebook" },
+  { valor: "computador", nome: "Computador" },
+  { valor: "projetor", nome: "Projetor" },
+  { valor: "catraca", nome: "Catraca" },
+  { valor: "impressora", nome: "Impressora" },
+  { valor: "access-point", nome: "Access Point" },
 ] as const;
 
 type Tipo = (typeof TIPOS)[number]["valor"];
@@ -140,13 +117,22 @@ export default function CadastroPage() {
     setSalvando(true);
 
     try {
-      const resposta = await fetch("/api/equipamentos", {
+      const resposta = await fetch(tipo === "access-point" ? `/api/aps?unidade=${encodeURIComponent(unidadeAtiva)}` : "/api/equipamentos", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "same-origin",
-        body: JSON.stringify({
+        body: JSON.stringify(tipo === "access-point" ? {
+          bloco: detalhes.bloco,
+          rack: localizacao,
+          marca: fabricante,
+          modelo,
+          macAddress: detalhes.mac,
+          potenciaDbm: Number(detalhes.potenciaDbm || 0),
+          status,
+          observacoes,
+        } : {
           unidadeId: unidadeAtiva,
           patrimonio,
           patrimonioEditadoManualmente,
@@ -225,10 +211,6 @@ export default function CadastroPage() {
               1. Tipo de equipamento
             </h2>
 
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              Os campos específicos mudam conforme o tipo escolhido.
-            </p>
-
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {TIPOS.map((item) => (
                 <button
@@ -245,9 +227,6 @@ export default function CadastroPage() {
                     {item.nome}
                   </span>
 
-                  <span className="mt-1 block text-xs leading-5 text-gray-500 dark:text-gray-400">
-                    {item.descricao}
-                  </span>
                 </button>
               ))}
             </div>
@@ -266,6 +245,7 @@ export default function CadastroPage() {
 
                 <input
                   id="patrimonio"
+                  readOnly={tipo === "access-point"}
                   className={campo}
                   value={patrimonio}
                   onChange={(event) => {
@@ -371,6 +351,13 @@ export default function CadastroPage() {
             </h2>
 
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              {tipo === "access-point" && (
+                <>
+                  {campoDetalhe("bloco", "Bloco")}
+                  {campoDetalhe("mac", "Endereço MAC", "AA:BB:CC:DD:EE:FF")}
+                  {campoDetalhe("potenciaDbm", "Potência (dBm)")}
+                </>
+              )}
               {tipo === "chromebook" && (
                 <>
                   {campoDetalhe(
