@@ -121,7 +121,10 @@ export default function Home() {
         }
         if (ativo) setResumo(dados as ResumoDashboard);
       } catch (e: unknown) {
-        if (ativo) setErro(e instanceof Error ? e.message : "Não foi possível carregar o dashboard.");
+        if (ativo) {
+          setResumo({ totalEquipamentos: 0, emUso: 0, emReparo: 0, porTipo: [], custoReparos: 0, maioresGastos: [], maisManutencoes: [], atividadesRecentes: [] });
+          setErro(e instanceof Error ? e.message : "Não foi possível carregar o dashboard.");
+        }
       } finally {
         if (ativo) setCarregando(false);
       }

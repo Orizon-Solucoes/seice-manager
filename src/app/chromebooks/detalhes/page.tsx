@@ -9,5 +9,5 @@ export default async function DetalhesChromebookLegadoPage({ searchParams }: Pro
   const valor = params.id;
   const id = Array.isArray(valor) ? valor[0] : valor;
   if (!id) redirect("/equipamentos");
-  redirect(`/cadastros/equipamentos/${encodeURIComponent(id)}/editar?returnTo=${encodeURIComponent("/equipamentos")}`);
+  redirect(`/cadastros/equipamentos/${encodeURIComponent(id)}?returnTo=${encodeURIComponent("/equipamentos")}`);
 }

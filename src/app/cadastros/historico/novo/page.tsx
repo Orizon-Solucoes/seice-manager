@@ -92,7 +92,7 @@ export default function NovoHistoricoPage() {
           setEquipamentoId(
             equipamentoIdUrl && lista.some((item) => item.id === equipamentoIdUrl)
               ? equipamentoIdUrl
-              : lista[0]?.id || "",
+              : "",
           );
         }
       })
@@ -115,9 +115,7 @@ export default function NovoHistoricoPage() {
   );
   const equipamentoSelecionadoId = equipamentosDisponiveis.some(
     (item) => item.id === equipamentoId,
-  )
-    ? equipamentoId
-    : equipamentosDisponiveis[0]?.id || "";
+  ) ? equipamentoId : "";
   const equipamentoSelecionado = equipamentos.find((item) => item.id === equipamentoSelecionadoId);
   const ehLimpezaComputador = tipo === "manutencao" && equipamentoSelecionado?.tipo === "computador";
 
@@ -168,7 +166,7 @@ export default function NovoHistoricoPage() {
           <section className="rounded-2xl border border-gray-200 bg-white p-5 sm:p-7 dark:border-[#505057] dark:bg-[#444449]">
             <h2 className="text-lg font-semibold text-gray-950 dark:text-white">Informações do registro</h2>
             <div className="mt-5 grid gap-5 sm:grid-cols-2">
-              <div><label className={rotulo} htmlFor="tipo">Tipo de registro</label><select id="tipo" className={campo} value={tipo} onChange={(e) => { const novoTipo = e.target.value as TipoRegistro; setTipo(novoTipo); const lista = novoTipo === "retorno-de-reparo" ? equipamentos.filter((item) => item.status === "em-reparo" && eventosReparo.find((evento) => evento.equipamentoId === item.id)?.tipo === "envio-para-reparo") : equipamentos; if (!lista.some((item) => item.id === equipamentoId)) setEquipamentoId(lista[0]?.id || ""); }}>{TIPOS.map((item) => <option key={item.valor} value={item.valor}>{item.nome}</option>)}</select></div>
+              <div><label className={rotulo} htmlFor="tipo">Tipo de registro</label><select id="tipo" className={campo} value={tipo} onChange={(e) => { const novoTipo = e.target.value as TipoRegistro; setTipo(novoTipo); const lista = novoTipo === "retorno-de-reparo" ? equipamentos.filter((item) => item.status === "em-reparo" && eventosReparo.find((evento) => evento.equipamentoId === item.id)?.tipo === "envio-para-reparo") : equipamentos; if (!lista.some((item) => item.id === equipamentoId)) setEquipamentoId(""); }}>{TIPOS.map((item) => <option key={item.valor} value={item.valor}>{item.nome}</option>)}</select></div>
               <div><label className={rotulo} htmlFor="data">Data</label><input id="data" type="date" required className={campo} value={data} onChange={(e) => setData(e.target.value)} /></div>
               <div className="sm:col-span-2"><label className={rotulo} htmlFor="equipamento">Equipamento</label><select id="equipamento" required className={campo} value={equipamentoSelecionadoId} onChange={(e) => setEquipamentoId(e.target.value)} disabled={carregando || equipamentosDisponiveis.length === 0}><option value="">{carregando ? "Carregando equipamentos..." : tipo === "retorno-de-reparo" ? "Nenhum equipamento aguardando retorno" : "Selecione um equipamento"}</option>{equipamentosDisponiveis.map((item) => <option key={item.id} value={item.id}>{nomeEquipamento(item)}</option>)}</select>{!carregando && equipamentosDisponiveis.length === 0 && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">{tipo === "retorno-de-reparo" ? "Para registrar um retorno, primeiro registre o envio do equipamento para reparo." : "Você precisa cadastrar um equipamento primeiro."}</p>}</div>
               {!ehLimpezaComputador && <div><label className={rotulo} htmlFor="categoria">Categoria</label><select id="categoria" className={campo} value={categoria} onChange={(e) => setCategoria(e.target.value)}>{CATEGORIAS.map((item) => <option key={item} value={item}>{item.replaceAll("-", " ").replace(/^./, (letra) => letra.toUpperCase())}</option>)}</select></div>}

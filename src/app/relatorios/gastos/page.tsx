@@ -24,8 +24,13 @@ function limitePeriodo(periodo: Periodo): string | null {
   const data = new Date(); data.setHours(0, 0, 0, 0);
   if (periodo === "7-dias") data.setDate(data.getDate() - 6);
   else if (periodo === "30-dias") data.setDate(data.getDate() - 29);
-  else if (periodo === "6-meses") data.setMonth(data.getMonth() - 6);
-  else data.setFullYear(data.getFullYear() - 1);
+  else {
+    const dia = data.getDate();
+    data.setDate(1);
+    data.setMonth(data.getMonth() - (periodo === "6-meses" ? 6 : 12));
+    const ultimoDia = new Date(data.getFullYear(), data.getMonth() + 1, 0).getDate();
+    data.setDate(Math.min(dia, ultimoDia));
+  }
   return data.getFullYear() + "-" + String(data.getMonth() + 1).padStart(2, "0") + "-" + String(data.getDate()).padStart(2, "0");
 }
 function csv(valor: string | number) { return '"' + String(valor).replace(/"/g, '""') + '"'; }

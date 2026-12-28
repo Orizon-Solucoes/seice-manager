@@ -106,7 +106,7 @@ export default function EtiquetasPage() {
     if (!unidadeCarregada) return;
     let ativo = true;
     async function carregar() {
-      setCarregando(true); setErro("");
+      setCarregando(true); setErro(""); setSelecionados([]); setItens([]);
       try {
         const resposta = await fetch(`/api/etiquetas?unidade=${unidadeAtiva}`, { cache: "no-store" });
         const dados = await resposta.json();

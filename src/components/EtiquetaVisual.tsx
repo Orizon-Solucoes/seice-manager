@@ -36,7 +36,7 @@ export default function EtiquetaVisual({ item, configuracao, className = "" }: {
       main:not(.seice-login-v2) .etiquetas-impressao .etiqueta-cabecalho span {
         color: #8a6d00 !important;
       }
-      .etiqueta { box-sizing: border-box; width: 100%; max-width: 700px; aspect-ratio: 7 / 4; padding: 1.7%; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; border: 0; outline: 0; box-shadow: none !important; filter: none !important; font-family: Arial, sans-serif; }
+      .etiqueta { box-sizing: border-box; width: 100%; max-width: 700px; aspect-ratio: 63.5 / 38.1; padding: 1.7%; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; border: 0; outline: 0; box-shadow: none !important; filter: none !important; font-family: Arial, sans-serif; }
       .etiqueta-cabecalho { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; background: #e8edf2; padding: 1.1% 1.6%; font-size: clamp(8px, 1.1vw, 15px); color: #172b43; }
       .etiqueta-cabecalho strong { color: #172b43 !important; font-size: 1em; font-weight: 800 !important; opacity: 1 !important; visibility: visible !important; }
       .etiqueta-cabecalho span { color: #8a6d00; font-weight: 800; }
