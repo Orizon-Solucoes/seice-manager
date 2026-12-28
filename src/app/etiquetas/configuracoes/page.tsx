@@ -226,6 +226,33 @@ export default function ConfiguracoesEtiquetasPage() {
         </>}
       </div>
       <style jsx global>{`
+        /* A prévia representa uma etiqueta física e deve permanecer branca em qualquer tema. */
+        main.etiquetas-modelos-page article.etiqueta {
+          background: #ffffff !important;
+          background-color: #ffffff !important;
+          color: #000000 !important;
+          box-shadow: none !important;
+          filter: none !important;
+        }
+        main.etiquetas-modelos-page article.etiqueta .etiqueta-corpo,
+        main.etiquetas-modelos-page article.etiqueta .etiqueta-dados,
+        main.etiquetas-modelos-page article.etiqueta footer {
+          background: transparent !important;
+          color: #000000 !important;
+        }
+        main.etiquetas-modelos-page article.etiqueta .etiqueta-dados * {
+          color: #000000 !important;
+        }
+        main.etiquetas-modelos-page article.etiqueta .etiqueta-cabecalho {
+          background: #e8edf2 !important;
+          color: #172b43 !important;
+        }
+        main.etiquetas-modelos-page article.etiqueta .etiqueta-cabecalho strong {
+          color: #172b43 !important;
+        }
+        main.etiquetas-modelos-page article.etiqueta .etiqueta-cabecalho span {
+          color: #8a6d00 !important;
+        }
         .etiqueta { box-sizing: border-box; width: 100%; max-width: 700px; aspect-ratio: 7 / 4; padding: 1.7%; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #000; font-family: Arial, sans-serif; }
         .etiqueta-cabecalho { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; background: #e8edf2; padding: 1.1% 1.6%; font-size: clamp(8px, 1.1vw, 15px); color: #172b43; }
         .etiqueta-cabecalho span { color: #f2c300; font-weight: 800; }
