@@ -38,7 +38,7 @@ async function gerarPng(item: Etiqueta, configuracao: ConfiguracaoEtiqueta) {
   ctx.fillRect(0, 0, canvas.width, 112);
 
   ctx.fillStyle = "#172b43";
-  ctx.font = "bold 43px Arial";
+  ctx.font = "bold 48px Arial";
   ctx.textBaseline = "middle";
   ctx.fillText("SEICE MANAGER", 42, 56);
   ctx.textAlign = "right";
@@ -48,14 +48,14 @@ async function gerarPng(item: Etiqueta, configuracao: ConfiguracaoEtiqueta) {
   ctx.textAlign = "left";
 
   ctx.fillStyle = "#ffffff";
-  ctx.fillRect(42, 148, 500, 500);
-  ctx.drawImage(qrImagem, 72, 178, 440, 440);
+  ctx.fillRect(42, 162, 500, 500);
+  ctx.drawImage(qrImagem, 72, 192, 440, 440);
   qrImagem.close();
 
   const x = 590;
   const maxWidth = 765;
   const lineHeight = configuracao.campos.length > 4 ? 34 : 43;
-  const topoDados = 186;
+  const topoDados = 202;
   ctx.font = "30px Arial";
   ctx.textBaseline = "top";
   const campos = obterCamposEtiqueta(item, configuracao).map(campo => {
@@ -367,9 +367,16 @@ export default function EtiquetasPage() {
             flex: 0 0 auto !important;
             background: #e8edf2 !important;
             padding: .8mm 1.1mm !important;
-            font-size: 6.5pt !important;
+            font-size: 7pt !important;
             line-height: 1 !important;
             color: #172b43 !important;
+          }
+          .etiqueta-cabecalho strong {
+            color: #172b43 !important;
+            font-size: 7pt !important;
+            font-weight: 800 !important;
+            opacity: 1 !important;
+            visibility: visible !important;
           }
           .etiqueta-cabecalho span {
             color: #8a6d00 !important;
@@ -382,7 +389,7 @@ export default function EtiquetasPage() {
             gap: 1.2mm !important;
             flex: 1 1 auto !important;
             min-height: 0 !important;
-            padding: .6mm 0 !important;
+            padding: 1.8mm 0 .6mm !important;
           }
           .etiqueta-qr {
             display: block !important;
@@ -401,7 +408,7 @@ export default function EtiquetasPage() {
             justify-content: flex-start !important;
             align-items: flex-start !important;
             gap: .7mm !important;
-            padding: .8mm 0 0 !important;
+            padding: 1.2mm 0 0 !important;
             font-size: 5.5pt !important;
             line-height: 1.05 !important;
             overflow-wrap: anywhere !important;
