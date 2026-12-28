@@ -2069,3 +2069,45 @@ main:not(.seice-login-v2) a[class*=text-teal-],main:not(.seice-login-v2) a[class
 .seice-qr-page>section { background:var(--surface)!important; color:var(--foreground)!important; border-color:var(--border)!important; border-radius:14px!important; }
 .seice-qr-page h1,.seice-qr-page h2,.seice-qr-page p,.seice-qr-page strong { color:var(--foreground)!important; }
 @media(max-width:640px){main:not(.seice-login-v2){padding-left:16px!important;padding-right:16px!important;}main:not(.seice-login-v2) section:not(.etiquetas-impressao){border-radius:10px!important;}}
+
+/* Ações de exclusão em todas as telas. */
+:root {
+  --delete-bg: #fef2f2;
+  --delete-text: #b91c1c;
+  --delete-border: #fca5a5;
+  --delete-hover: #dc2626;
+  --delete-hover-text: #ffffff;
+}
+.dark {
+  --delete-bg: #451a1a;
+  --delete-text: #fca5a5;
+  --delete-border: #991b1b;
+  --delete-hover: #b91c1c;
+  --delete-hover-text: #ffffff;
+}
+main:not(.seice-login-v2) button.acao-excluir,
+main:not(.seice-login-v2) button[class*="text-red-"],
+main:not(.seice-login-v2) button[class*="text-rose-"],
+main:not(.seice-login-v2) button[class*="bg-red-"],
+main:not(.seice-login-v2) button[class*="bg-rose-"] {
+  background: var(--delete-bg) !important;
+  color: var(--delete-text) !important;
+  border: 1px solid var(--delete-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+main:not(.seice-login-v2) button.acao-excluir:hover:not(:disabled),
+main:not(.seice-login-v2) button[class*="text-red-"]:hover:not(:disabled),
+main:not(.seice-login-v2) button[class*="text-rose-"]:hover:not(:disabled),
+main:not(.seice-login-v2) button[class*="bg-red-"]:hover:not(:disabled),
+main:not(.seice-login-v2) button[class*="bg-rose-"]:hover:not(:disabled) {
+  background: var(--delete-hover) !important;
+  border-color: var(--delete-hover) !important;
+  color: var(--delete-hover-text) !important;
+}
+main:not(.seice-login-v2) button.acao-excluir:focus-visible,
+main:not(.seice-login-v2) button[class*="text-red-"]:focus-visible,
+main:not(.seice-login-v2) button[class*="bg-red-"]:focus-visible {
+  outline: 2px solid var(--delete-text) !important;
+  outline-offset: 2px;
+}

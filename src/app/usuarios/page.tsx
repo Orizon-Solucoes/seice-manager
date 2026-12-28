@@ -367,7 +367,7 @@ export default function UsuariosPage() {
                       )}
                       <span className={"rounded-md px-2.5 py-1 text-xs font-medium " + (item.precisaAtivar ? "bg-gray-50 text-gray-700 dark:bg-gray-800 dark:text-gray-300" : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200")}>{item.precisaAtivar ? "Aguardando ativação" : "Senha configurada"}</span>
                       {<button type="button" onClick={() => iniciarEdicao(item)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50 dark:border-[#55555a] dark:text-gray-200 dark:hover:bg-[#414146]">Editar</button>}
-                      {!item.proprioUsuario && <button type="button" onClick={() => void excluir(item)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 dark:border-[#55555a] dark:text-gray-200 dark:hover:border-[#66666b] dark:hover:bg-[#414146] dark:hover:text-gray-100">Excluir</button>}
+                      {!item.proprioUsuario && <button type="button" onClick={() => void excluir(item)} className="acao-excluir rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-gray-400 hover:bg-gray-50 hover:text-gray-900 dark:border-[#55555a] dark:text-gray-200 dark:hover:border-[#66666b] dark:hover:bg-[#414146] dark:hover:text-gray-100">Excluir</button>}
                     </div>
                   </article>
                 ))}
