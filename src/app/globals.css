@@ -2072,27 +2072,21 @@ main:not(.seice-login-v2) a[class*=text-teal-],main:not(.seice-login-v2) a[class
 
 /* Ações de exclusão em todas as telas. */
 :root {
-  --delete-bg: #dc2626;
-  --delete-text: #ffffff;
-  --delete-border: #dc2626;
-  --delete-hover: #dc2626;
-  --delete-hover-text: #ffffff;
+  --delete-text: #b91c1c;
+  --delete-hover-bg: #fef2f2;
 }
 .dark {
-  --delete-bg: #dc2626;
-  --delete-text: #ffffff;
-  --delete-border: #dc2626;
-  --delete-hover: #b91c1c;
-  --delete-hover-text: #ffffff;
+  --delete-text: #fca5a5;
+  --delete-hover-bg: #451a1a;
 }
 main:not(.seice-login-v2) button.acao-excluir,
 main:not(.seice-login-v2) button[class*="text-red-"],
 main:not(.seice-login-v2) button[class*="text-rose-"],
 main:not(.seice-login-v2) button[class*="bg-red-"],
 main:not(.seice-login-v2) button[class*="bg-rose-"] {
-  background: var(--delete-bg) !important;
+  background: transparent !important;
   color: var(--delete-text) !important;
-  border: 1px solid var(--delete-border) !important;
+  border: 1px solid var(--border-strong) !important;
   border-radius: 8px !important;
   box-shadow: none !important;
 }
@@ -2101,9 +2095,9 @@ main:not(.seice-login-v2) button[class*="text-red-"]:hover:not(:disabled),
 main:not(.seice-login-v2) button[class*="text-rose-"]:hover:not(:disabled),
 main:not(.seice-login-v2) button[class*="bg-red-"]:hover:not(:disabled),
 main:not(.seice-login-v2) button[class*="bg-rose-"]:hover:not(:disabled) {
-  background: var(--delete-hover) !important;
-  border-color: var(--delete-hover) !important;
-  color: var(--delete-hover-text) !important;
+  background: var(--delete-hover-bg) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--delete-text) !important;
 }
 main:not(.seice-login-v2) button.acao-excluir:focus-visible,
 main:not(.seice-login-v2) button[class*="text-red-"]:focus-visible,
